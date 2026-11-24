@@ -376,4 +376,4 @@ wheel-exclude = [
 # To update to a different commit hash, update the "rev" below and run "./install_requirements.sh".
 # To update to the latest commit of the PTtools dev branch, run "./install_requirements.sh --update-pttools".
 # Remove this section to install the release from PyPI instead.
-pttools-gw = { git = "https://github.com/CFT-HY/pttools.git", rev = "fdf0d1170c40151f812957d7dd7710cb8e3b480b" }
+pttools-gw = { git = "https://github.com/CFT-HY/pttools.git", rev = "906de924ca4adaa3b09524314ee20c46d318df1e" }

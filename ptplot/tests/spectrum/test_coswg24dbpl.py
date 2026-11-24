@@ -15,8 +15,10 @@ import ptplot.science.type_hints as th
 from ptplot.tests.spectrum.base import PowerSpectrumBaseCase
 
 #: Reference values of $h^2 \Omega_{\text{int}}$, $h^2 \Omega_2$ and $h^2 \Omega_{\text{gw}}(f_1)$
-#: for the default parameters of :func:`spectrum`, from the first implementation
-REFERENCE: th.FloatArr1D = np.array([1.2910820190499549e-11, 6.966806570012265e-12, 1.0191520402793716e-12])
+#: for the default parameters of :func:`spectrum`, from the first implementation.
+#: The amplitudes are updated for $g_{s0} = 3.930$ instead of 3.9298 of PTtools e1ae2d9,
+#: which scales them by $(3.930 / 3.9298)^{4/3}$.
+REFERENCE: th.FloatArr1D = np.array([1.2911696294776368e-11, 6.967279324565555e-12, 1.0192211980437928e-12])
 
 
 class DBPL2024Test(PowerSpectrumBaseCase[CosWG24dbpl], unittest.TestCase):

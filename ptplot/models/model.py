@@ -17,7 +17,6 @@ from pttools.math import as_latex
 from pttools.speedup import MAX_WORKERS_DEFAULT
 from pttools.ssm.settings import SSMSettings
 
-from ptplot.methods.lattice import lattice_label
 from ptplot.methods.models import point_data
 from ptplot.methods.stats import Statistic, related_stats_annotations, window_stats_annotations
 from ptplot.models.const import NAME_MAX_LENGTH
@@ -222,9 +221,10 @@ class Model(models.Model):
         """Create points with the parameters of lattice simulations, see :py:meth:`lattice_point`.
 
         :param runs: Parameters of the lattice runs
-        :return: Labels of the lattice runs, see :py:func:`ptplot.methods.lattice.lattice_label`, and the points
+        :return: Labels of the lattice runs, see :py:attr:`pttools.lattice.params.LatticeRunParams.label_short`,
+            and the points
         """
-        return {lattice_label(run): self.lattice_point(run) for run in runs}
+        return {run.label_short: self.lattice_point(run) for run in runs}
 
     def point_data(self) -> DataFrame:
         """Get the data of the points of this model as a DataFrame."""

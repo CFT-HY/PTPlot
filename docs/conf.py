@@ -161,6 +161,9 @@ autodoc_default_options = {
 autoclass_content = "both"
 autodoc_preserve_defaults = True
 autodoc_typehints = "description"
+#: The packages whose names imported only for type checking are defined for evaluating the type hints,
+#: see :py:func:`pttools.docs.typehints.define_type_checking_imports`.
+type_checking_packages = ("ptplot",)
 
 
 # -- Other -------------------------------------------------------------------

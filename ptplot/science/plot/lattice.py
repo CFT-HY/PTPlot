@@ -34,7 +34,7 @@ import typing as tp
 from matplotlib import rc_context
 from matplotlib.figure import Figure
 from pttools.lattice import LatticeRun, load_chw19_run
-from pttools.lattice.chw19 import data_dir as chw19_data_dir
+from pttools.lattice.chw19 import chw19_data_dir
 from pttools.math import as_latex
 from pttools.plot.lock import matplotlib_lock
 from pttools.ssm.nucleation import NucType
@@ -453,7 +453,7 @@ def load_chw19_references(
         missing_ok: bool = True) -> dict[str, LatticeRun]:
     r"""Load the runs of :cutting_2019:`\ ` of :py:data:`CHW19_RUNS` as references for those of :correia_2025:`\ `.
 
-    :param path: directory of the data, defaults to :py:func:`pttools.lattice.chw19.data_dir`
+    :param path: directory of the data, defaults to :py:func:`pttools.lattice.chw19.chw19_data_dir`
     :param missing_ok: whether to return an empty dict with a warning instead of raising an error
         if the data is not found
     :return: the runs by the keys of :py:data:`pttools.lattice.chrw25.CHRW25_RUNS`

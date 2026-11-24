@@ -30,7 +30,7 @@ POINTS: tuple[tuple[int, float, float, float | None, int], ...] = (
 LATTICE_RUNS: tuple[LatticeRunParams, ...] = (
     LatticeRunParams(name="weak", subdir="weak", v_wall=0.5, alpha_n=0.28, nuc_type=NucType.SIMULTANEOUS),
     LatticeRunParams(
-        name="other", subdir="other", v_wall=0.6, alpha_n=0.19, nuc_type=NucType.EXPONENTIAL, label="Other run"
+        name="other", subdir="other", v_wall=0.6, alpha_n=0.19, nuc_type=NucType.EXPONENTIAL, display_name="Other run"
     ),
 )
 #: $T_*$ of the model, which is used for the points that don't have their own

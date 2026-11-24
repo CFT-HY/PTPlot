@@ -8,7 +8,7 @@ from pttools.lattice.params import LatticeRunParams
 if tp.TYPE_CHECKING:
     from ptplot.models import Model, ParameterChoice
 
-__all__ = ["find_closest_points", "lattice_label"]
+__all__ = ["find_closest_points"]
 
 
 def find_closest_points(model: "Model", runs: Iterable[LatticeRunParams]) -> "dict[str, ParameterChoice]":
@@ -20,15 +20,7 @@ def find_closest_points(model: "Model", runs: Iterable[LatticeRunParams]) -> "di
 
     :param model: Model whose points are searched
     :param runs: Parameters of the lattice runs
-    :return: Labels of the lattice runs, see :py:func:`lattice_label`, and the closest points
+    :return: Labels of the lattice runs, see :py:attr:`pttools.lattice.params.LatticeRunParams.label_short`,
+        and the closest points
     """
-    return {lattice_label(run): model.closest_point(run.alpha_n) for run in runs}
-
-
-def lattice_label(run: LatticeRunParams) -> str:
-    """Label of a lattice run in the figures: its label if given, and otherwise its capitalised name.
-
-    :param run: Parameters of the lattice run
-    :return: Label of the run
-    """
-    return run.name.capitalize() if run.label is None else run.label
+    return {run.label_short: model.closest_point(run.alpha_n) for run in runs}

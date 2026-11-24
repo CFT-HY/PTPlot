@@ -26,7 +26,7 @@ see :py:func:`ptplot.methods.lattice.find_closest_points`.
 For each of these closest points, the GW power spectra of the simulation are compared to those of the engines,
 see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`.
 The lattice spectra are drawn only if the data of the simulations is available,
-see :py:func:`pttools.lattice.chrw25.data_dir`.
+see :py:func:`pttools.lattice.chrw25.chrw25_data_dir`.
 The $r_*$ of the lattice spectra is computed with the nucleation type of the simulations,
 which is simultaneous nucleation, and therefore does not include the thermal suppression of nucleation
 for deflagrations.

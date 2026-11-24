@@ -32,7 +32,7 @@ The simulated spectrum is drawn only below the lattice artifact at high $k$.
 
 The $960^3$ simulations of :cutting_2019:`\ ` with the same $v_\text{wall}$ and $\alpha_n$ as those of
 :correia_2025:`\ ` are drawn as well, see :py:data:`ptplot.science.plot.lattice.CHW19_RUNS`, if their data is available,
-see :py:func:`pttools.lattice.chw19.data_dir`.
+see :py:func:`pttools.lattice.chw19.chw19_data_dir`.
 These simulations are smaller and shorter, and their data ends before the GW power could be extrapolated
 to late times reliably. Therefore, only their spectra of the GW power that has accumulated by the last time step
 of the data are drawn, with the color :py:data:`ptplot.science.plot.lattice.REFERENCE_COLOR`.
@@ -49,7 +49,7 @@ from pathlib import Path
 import typing as tp
 
 from matplotlib.figure import Figure
-from pttools.lattice import CHRW25_RUNS, LatticeRun, LatticeRunParams, data_dir, load_chrw25_run
+from pttools.lattice import CHRW25_RUNS, LatticeRun, LatticeRunParams, chrw25_data_dir, load_chrw25_run
 from pttools.utils.time import log_duration
 
 from examples.utils import csv_path, save_and_show_figs
@@ -125,7 +125,7 @@ def compare_lattice(
 def main() -> dict[str, Figure]:
     """Plot the spectra of the simulations of Correia et al. and Cutting et al., and of the engines."""
     setup_logging()
-    path = data_dir()
+    path = chrw25_data_dir()
     if path is None:
         logger.warning("The data of Correia et al. was not found. Skipping the example.")
         return {}

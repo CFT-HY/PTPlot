@@ -28,23 +28,25 @@ R_STAR: float = 0.1
 #: the peak of $\Omega_{\text{gw},0} h^2$ in flat space and its frequency,
 #: the peak of $\Omega_{\text{gw},0} h^2$ from the growth rate and its frequency,
 #: the indices of the lattice artifacts in the spectrum and in the growth rate,
-#: and the values at the index 10 of the spectrum and of the spectrum from the growth rate
+#: and the values at the index 10 of the spectrum and of the spectrum from the growth rate.
+#: The values are updated for $g_{s0} = 3.930$ instead of 3.9298 of PTtools e1ae2d9,
+#: which scales the frequencies by $(3.930 / 3.9298)^{1/3}$ and the amplitudes by $(3.930 / 3.9298)^{4/3}$.
 REFERENCE: dict[str, dict[str, tp.Any]] = {
     "detonation": {
         "last_step": 24800,
         "ratio": 2.0035471331855126,
-        "peak": (0.00040828135325580485, 8.360978692902261e-11),
-        "peak_rate": (0.0003340483799365676, 4.6955575666344826e-11),
+        "peak": (0.0004082882793831261, 8.36154605338619e-11),
+        "peak_rate": (0.00033405404676801223, 4.6958761984491515e-11),
         "artifact": (1044, 655),
-        "index_10": (3.331878438691251e-11, 2.1623697173381516e-12),
+        "index_10": (3.332104533773274e-11, 2.1625164517306585e-12),
     },
     "deflagration": {
         "last_step": 40000,
         "ratio": 1.7212260897585658,
-        "peak": (0.00025981540661733035, 2.7436925465918576e-11),
-        "peak_rate": (0.0001855824332980931, 1.5186492752418865e-11),
+        "peak": (0.0002598198141528984, 2.743878728471775e-11),
+        "peak_rate": (0.00018558558153778458, 1.518752327960877e-11),
         "artifact": (485, 474),
-        "index_10": (3.68985172323764e-12, 1.2772120727174358e-12),
+        "index_10": (3.690102109721833e-12, 1.2772987419563224e-12),
     },
 }
 
