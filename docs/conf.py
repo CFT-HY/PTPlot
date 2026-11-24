@@ -8,13 +8,14 @@ https://www.sphinx-doc.org/en/master/usage/configuration.html
 from datetime import date
 import os
 from pathlib import Path
+import re
 import sys
 
 from pttools.docs.intersphinx import INTERSPHINX_MAPPING, IntersphinxMapping
 from pttools.docs.links import EXTLINKS_DYNAMIC, EXTLINKS_STATIC, ExtLinks, arxiv_link, convert_extlinks
 from pttools.docs.setup import pre_setup, setup_sphinx, setup_sphinx_logging
 from pttools.speedup.options import MAX_WORKERS_DEFAULT
-from pttools.utils.system import IS_READ_THE_DOCS
+from pttools.utils.system import IS_READ_THE_DOCS, pyproject
 from sphinx_gallery.sorting import ExplicitOrder
 
 DOCS_DIR: Path = Path(__file__).resolve().parent
@@ -189,11 +190,32 @@ extlinks: ExtLinks = {
     **convert_extlinks(EXTLINKS_STATIC),
     **EXTLINKS_DYNAMIC
 }
+
+
+def pttools_docs_version(repo_dir: Path = REPO_DIR) -> str:
+    """Read the Docs version of the PTtools documentation that corresponds to the installed PTtools.
+
+    If ``pttools-gw`` has a Git source in ``[tool.uv.sources]`` of ``pyproject.toml``,
+    this is the branch or tag of the source, or ``dev`` if the source is pinned to a commit hash.
+    Otherwise, this is ``latest``.
+    """
+    source = pyproject(repo_dir).get("tool", {}).get("uv", {}).get("sources", {}).get("pttools-gw")
+    if not isinstance(source, dict) or "git" not in source:
+        return "latest"
+    rev = source.get("branch") or source.get("tag") or source.get("rev")
+    if rev is None:
+        return "latest"
+    if re.fullmatch(r"[0-9a-fA-F]{7,64}", rev):
+        return "dev"
+    # Read the Docs converts the branch and tag names to version slugs.
+    return re.sub(r"[^a-z0-9._-]+", "-", rev.lower())
+
+
 intersphinx_mapping: IntersphinxMapping = {
     **INTERSPHINX_MAPPING,
     "django": ("https://docs.djangoproject.com/en/stable/", None),
     "dulwich": ("https://dulwich.readthedocs.io/en/latest/", None),
-    "pttools": ("https://pttools.readthedocs.io/en/latest/", None),
+    "pttools": (f"https://pttools.readthedocs.io/en/{pttools_docs_version()}/", None),
 }
 linkcheck_ignore: list[str] = [
     "https://doi.org/10.1103/PhysRevD.101.089902",
