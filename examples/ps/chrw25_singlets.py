@@ -34,7 +34,7 @@ of the data are drawn.
 The figures are drawn in the same style as those of ``examples.ps.chrw25``,
 and CosWG24bpl is left out of them by default.
 The figures are drawn with each version of the combined lifetime factor $J$ of GH21dbpl,
-see :py:class:`ptplot.science.spectrum.gh21dbpl.JVersion`, which is given in the title.
+see :py:class:`ptplot.science.spectrum.lifetime.JVersion`, which is given in the title.
 The figures are saved as ``SLUG_chrw25_RUN_ps`` in the same subdirectory
 ``singlets`` of the directory of each file format as the figures of
 ``examples.snr.singlets``, e.g. ``png/singlets/singlet_jonathan_chrw25_deflagration_ps.png``.
@@ -69,7 +69,8 @@ from examples.snr.singlets import SLUGS, SUBDIR
 from ptplot.models import Model
 from ptplot.science.plot.lattice import lattice_comparisons
 from ptplot.science.spectrum import Engine
-from ptplot.science.spectrum.gh21dbpl import GH21DBPL_J_VERSION, JVersion
+from ptplot.science.spectrum.gh21dbpl import GH21DBPL_J_VERSION
+from ptplot.science.spectrum.lifetime import JVersion
 
 logger: logging.Logger = logging.getLogger(__name__)
 

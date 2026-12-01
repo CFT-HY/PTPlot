@@ -9,7 +9,7 @@ import numpy as np
 from pttools.bubble.chapman_jouguet import v_chapman_jouguet_bag
 from pttools.plot.lock import matplotlib_lock
 
-from ptplot.science.spectrum.gh21dbpl import GH21dbplParams
+from ptplot.science.spectrum.gh21dbpl_params import GH21dbplParams
 import ptplot.science.type_hints as th
 
 __all__ = ["gh21dbpl_params_figure", "v_wall_alpha_n_contours"]

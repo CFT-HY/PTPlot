@@ -5,7 +5,7 @@ from matplotlib.figure import Figure
 import numpy as np
 
 from ptplot.science.plot.grid import gh21dbpl_params_figure, v_wall_alpha_n_contours
-from ptplot.science.spectrum.gh21dbpl import GH21dbplParams
+from ptplot.science.spectrum.gh21dbpl_params import GH21dbplParams
 import ptplot.science.type_hints as th
 
 V_WALLS: th.FloatArr1D = np.linspace(0.4, 0.9, 6)

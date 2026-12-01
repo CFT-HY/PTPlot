@@ -36,7 +36,7 @@ from ptplot.science.plot.lattice import (
 )
 from ptplot.science.plot.utils import faded
 from ptplot.science.spectrum import CHRW25_NAME, CHW19_NAME, Engine, PowerSpectrumLattice, PowerSpectrumSSM
-from ptplot.science.spectrum.gh21dbpl import JVersion
+from ptplot.science.spectrum.lifetime import JVersion
 from ptplot.tests.plot.test_ps import labels
 
 #: Engines that are quick enough to be drawn in the tests. The SSM is excluded, as it's slow.

@@ -15,19 +15,18 @@ import pytest
 from ptplot import PTPLOT_DIR
 from ptplot.science.spectrum import Engine, power_spectrum
 from ptplot.science.spectrum.base import PowerSpectrum
-from ptplot.science.spectrum.gh21dbpl import (
-    GH21DBPL_J_VERSION,
+from ptplot.science.spectrum.gh21dbpl import GH21DBPL_J_VERSION, GH21dbpl
+from ptplot.science.spectrum.gh21dbpl_fit import (
     SSM_DATA_PATH,
-    GH21dbpl,
     GH21dbplFit,
-    GH21dbplParams,
-    JVersion,
     M,
     cached_dbpl_fit,
     data_key,
     data_points,
     delta2,
 )
+from ptplot.science.spectrum.gh21dbpl_params import GH21dbplParams
+from ptplot.science.spectrum.lifetime import JVersion
 import ptplot.science.type_hints as th
 from ptplot.tests.spectrum.coswg20 import PowerSpectrumBaseCase2020
 
@@ -147,7 +146,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     def test_interpolate_outside(self) -> None:
         """Points outside the grid should give a warning and use the closest edge."""
         fit = cached_dbpl_fit()
-        with self.assertLogs("ptplot.science.spectrum.gh21dbpl", level="WARNING") as logs:
+        with self.assertLogs("ptplot.science.spectrum.gh21dbpl_fit", level="WARNING") as logs:
             outside = fit.interpolate(v_wall=0.3, alpha_n=1.)
         assert any("outside the grid" in message for message in logs.output)
         assert outside == pytest.approx(fit.interpolate(v_wall=fit.v_walls[0], alpha_n=fit.alpha_ns[-1]))
@@ -338,11 +337,11 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
 class FisherAnalysisFitTest(unittest.TestCase):
     r"""Comparison of the DBPL fit of PTPlot to that of the ``fisher_analysis`` repository of :gowling_2021:`\ `.
 
-    The fit of PTPlot is :py:func:`ptplot.science.spectrum.gh21dbpl.cached_dbpl_fit`.
-    The fits are of the same SSM spectra :py:data:`ptplot.science.spectrum.gh21dbpl.SSM_DATA_PATH`
+    The fit of PTPlot is :py:func:`ptplot.science.spectrum.gh21dbpl_fit.cached_dbpl_fit`.
+    The fits are of the same SSM spectra :py:data:`ptplot.science.spectrum.gh21dbpl_fit.SSM_DATA_PATH`
     with the same model and settings, but the arXiv version (v1) and the JCAP version (v2)
     of the article have a different measure of the fit quality,
-    see :py:func:`ptplot.science.spectrum.gh21dbpl.delta2`.
+    see :py:func:`ptplot.science.spectrum.gh21dbpl_fit.delta2`.
     """
 
     @staticmethod

@@ -273,7 +273,7 @@ def lattice_comparison_at_point(
     :param point_alpha: Give the engines the $\alpha$ of the point instead of the $\alpha_n$ of the simulation
     :param engine_kwargs: Engine-specific parameters of the spectra by the engine,
         e.g. ``{Engine.GH21dbpl: {"J_version": JVersion.SQRT}}``
-        (see :py:class:`ptplot.science.spectrum.gh21dbpl.JVersion`),
+        (see :py:class:`ptplot.science.spectrum.lifetime.JVersion`),
         see :py:func:`ptplot.science.spectrum.create.power_spectrum`
     :return: The comparison, whose default title contains the parameters of the point and the simulation
     :raises ValueError: If the engines do not include the SSM

@@ -11,7 +11,10 @@ from . import (
     engine,
     engines,
     gh21dbpl,
+    gh21dbpl_fit,
+    gh21dbpl_params,
     lattice,
+    lifetime,
     ssm,
 )
 from .base import *
@@ -24,7 +27,10 @@ from .create import *
 from .engine import *
 from .engines import *
 from .gh21dbpl import *
+from .gh21dbpl_fit import *
+from .gh21dbpl_params import *
 from .lattice import *
+from .lifetime import *
 from .ssm import *
 
 __all__: list[str] = []
@@ -38,5 +44,8 @@ __all__ += create.__all__
 __all__ += engine.__all__
 __all__ += engines.__all__
 __all__ += gh21dbpl.__all__
+__all__ += gh21dbpl_fit.__all__
+__all__ += gh21dbpl_params.__all__
 __all__ += lattice.__all__
+__all__ += lifetime.__all__
 __all__ += ssm.__all__

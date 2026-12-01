@@ -25,7 +25,8 @@ from pttools.utils.time import log_duration
 from examples.utils import save_and_show_figs
 from ptplot.methods.generic import setup_logging
 from ptplot.science.plot.grid import gh21dbpl_params_figure
-from ptplot.science.spectrum.gh21dbpl import SSM_DATA_PATH, GH21dbplParams, data_points
+from ptplot.science.spectrum.gh21dbpl_fit import SSM_DATA_PATH, data_points
+from ptplot.science.spectrum.gh21dbpl_params import GH21dbplParams
 from ptplot.science.utils import axis_stats
 
 logger: logging.Logger = logging.getLogger(__name__)
@@ -39,9 +40,9 @@ T_STAR: float = 100.
 
 
 def data_stats(data: NpzFile) -> str:
-    """Statistics of the SSM spectra of the data file of :py:func:`ptplot.science.spectrum.gh21dbpl.fit_dbpl_to_ssm`.
+    """Statistics of the SSM spectra of :py:func:`ptplot.science.spectrum.gh21dbpl_fit.fit_dbpl_to_ssm`.
 
-    :param data: SSM spectra in the format of :py:data:`ptplot.science.spectrum.gh21dbpl.SSM_DATA_PATH`,
+    :param data: SSM spectra in the format of :py:data:`ptplot.science.spectrum.gh21dbpl_fit.SSM_DATA_PATH`,
         opened with :py:func:`numpy.load` from a path
     :return: The statistics as text
     :raises ValueError: If the file is closed
