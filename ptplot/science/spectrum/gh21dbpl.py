@@ -26,7 +26,6 @@ import os
 from pathlib import Path
 import tempfile
 import typing as tp
-import warnings
 
 import numpy as np
 from numpy.lib.npyio import NpzFile
@@ -120,18 +119,19 @@ class GH21dbplFit:
         :param alpha_n: $\alpha_n$, transition strength
         :return: $\hat{\Omega}_p$, $z_b$, $z_p$, $b$
         """
+        v_wall_clip = np.clip(v_wall, self.v_walls[0], self.v_walls[-1])
+        alpha_n_clip = np.clip(alpha_n, self.alpha_ns[0], self.alpha_ns[-1])
         if not self.in_range(v_wall, alpha_n):
-            warnings.warn(
-                "The given GH21dbpl parameters are outside the grid of the SSM fit, "
-                f"v_wall=[{self.v_walls[0]}, {self.v_walls[-1]}], "
-                f"alpha_n=[{self.alpha_ns[0]}, {self.alpha_ns[-1]}]. "
-                "Using the values at the closest edge of the grid.",
-                stacklevel=2
+            logger.warning(
+                "The given v_wall=%s, alpha_n=%s are outside the grid "
+                "v_wall=[%s, %s], alpha_n=[%s, %s] of the GH21dbpl SSM fit. "
+                "Using the values at the closest edge of the grid: v_wall=%s, alpha_n=%s.",
+                v_wall, alpha_n,
+                self.v_walls[0], self.v_walls[-1],
+                self.alpha_ns[0], self.alpha_ns[-1],
+                v_wall_clip, alpha_n_clip
             )
-        point = (
-            np.log(np.clip(alpha_n, self.alpha_ns[0], self.alpha_ns[-1])),
-            np.clip(v_wall, self.v_walls[0], self.v_walls[-1])
-        )
+        point = (np.log(alpha_n_clip), v_wall_clip)
         values = np.stack((np.log(self.omega_p_hat), np.log(self.zb), np.log(self.zp), self.b), axis=-1)
         log_omp, log_zb, log_zp, b = RegularGridInterpolator((np.log(self.alpha_ns), self.v_walls), values)(point)
         return float(np.exp(log_omp)), float(np.exp(log_zb)), float(np.exp(log_zp)), float(b)
@@ -187,11 +187,12 @@ class GH21dbpl(CosWG20):
     where the spectral parameters $\hat{\Omega}_p$, $z_p$, $r_b = z_b / z_p$ and $b$
     are interpolated from the fit of the DBPL to the SSM spectra (:py:func:`cached_dbpl_fit`),
     and $\Sigma$ is the kinetic energy suppression factor of :py:mod:`pttools.ssm.suppression`.
+
     By default, $\Sigma$ is that of :gowling_2021:`\ ` app. A, :py:data:`pttools.ssm.suppression.suppression.GH21`,
-    with its fill value outside the convex hull of the data points
-    (:py:attr:`pttools.ssm.suppression.suppression.SuppressionMethod.EXT_FILL`), as in the original code of the article.
-    The earlier default of this class is
-    ``suppression=pttools.ssm.suppression.DEFAULT_SUPPRESSION, suppression_method=SuppressionMethod.EXT_CONSTANT``.
+    but its extrapolation outside the convex hull of the data points differs from the article.
+    This class extrapolates by using the nearest data point, whereas the original code of the article uses
+    :py:attr:`pttools.ssm.suppression.suppression.SuppressionMethod.EXT_FILL`.
+
     The SSM fit covers $0.4 \leq v_{\text{wall}} \leq 0.9$ and $0.01 \leq \alpha_n \leq 0.5$.
     Outside this range the parameters at the closest edge of the grid are used.
     The version of the combined lifetime factor $J$ can be chosen with ``J_version``, see :py:class:`JVersion`.
@@ -231,7 +232,7 @@ class GH21dbpl(CosWG20):
             zp: float | None = None,
             b: float | None = None,
             suppression: Suppression = GH21,
-            suppression_method: SuppressionMethod = SuppressionMethod.EXT_FILL,
+            suppression_method: SuppressionMethod = SuppressionMethod.EXT_CONSTANT,
             data_path: str | os.PathLike[str] = SSM_DATA_PATH,
             fit_path: str | os.PathLike[str] = SSM_FIT_PATH,
             J_version: JVersion | None = None,
@@ -246,8 +247,7 @@ class GH21dbpl(CosWG20):
         :param b: $b$, spectral slope between the breaks. Defaults to the SSM fit, or to 1 with ``legacy``.
         :param suppression: Kinetic energy suppression data. Defaults to that of :gowling_2021:`\ `.
             Not used with ``legacy``.
-        :param suppression_method: Kinetic energy suppression method. Defaults to the fill value of the dataset
-            outside the convex hull of its data points, as in :gowling_2021:`\ `. Not used with ``legacy``.
+        :param suppression_method: Kinetic energy suppression method. Not used with ``legacy``.
         :param data_path: Path to the SSM spectra, see :py:func:`cached_dbpl_fit`. Not used with ``legacy``.
         :param fit_path: Path to the cache file of the fit, see :py:func:`cached_dbpl_fit`.
             Not used with ``legacy``.

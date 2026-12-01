@@ -127,8 +127,9 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     def test_interpolate_outside(self) -> None:
         """Points outside the grid should give a warning and use the closest edge."""
         fit = cached_dbpl_fit()
-        with pytest.warns(UserWarning, match="outside the grid"):
+        with self.assertLogs("ptplot.science.spectrum.gh21dbpl", level="WARNING") as logs:
             outside = fit.interpolate(v_wall=0.3, alpha_n=1.)
+        assert any("outside the grid" in message for message in logs.output)
         assert outside == pytest.approx(fit.interpolate(v_wall=fit.v_walls[0], alpha_n=fit.alpha_ns[-1]))
 
     def test_J(self) -> None:
@@ -260,16 +261,20 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
 
     @staticmethod
     def test_suppression_gowling() -> None:
-        r"""The default $\Sigma$ should be that of the original code of :gowling_2021:`\ `.
+        r"""The default $\Sigma$ should be that of the original code of :gowling_2021:`\ ` within the data.
 
         The reference values are from ``get_high_alpha_suppression_factor`` of ``gwtools.py``
         of the original code of the article, as in the tests of :py:data:`pttools.ssm.suppression.suppression.GH21`.
-        The point $v_{\text{wall}} = 0.4, \alpha_n = 0.01$ is outside the convex hull of the data points,
-        and gets the fill value.
+        The point $v_{\text{wall}} = 0.4, \alpha_n = 0.01$ is outside the convex hull of the data points.
+        The original code gives it the fill value, which is reproduced with
+        :py:attr:`pttools.ssm.suppression.suppression.SuppressionMethod.EXT_FILL`,
+        whereas by default it gets the value of the nearest data point.
         """
-        for v_wall, alpha_n, ref in ((0.6, 0.1, 1.1193362973), (0.85, 0.3, 0.7019962364), (0.4, 0.01, 0.497138)):
+        for v_wall, alpha_n, ref in ((0.6, 0.1, 1.1193362973), (0.85, 0.3, 0.7019962364), (0.4, 0.01, 0.559299)):
             spectrum = GH21dbpl(v_wall=v_wall, alpha=alpha_n, r_star=0.1)
             assert spectrum.suppression_factor == pytest.approx(ref, rel=1e-9)
+        spectrum = GH21dbpl(v_wall=0.4, alpha=0.01, r_star=0.1, suppression_method=SuppressionMethod.EXT_FILL)
+        assert spectrum.suppression_factor == pytest.approx(0.497138, rel=1e-9)
 
     @staticmethod
     def test_suppression_pttools() -> None:
