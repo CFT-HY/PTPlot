@@ -285,6 +285,8 @@ extend-ignore-names = [
     "H_star_eta_sw",
     "H_star_eta_v",
     "J",
+    "J_version",
+    "J_versions",
     "K",
     "K_tilde",
     "log10_beta_over_H_grid",

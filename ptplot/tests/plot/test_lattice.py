@@ -36,6 +36,7 @@ from ptplot.science.plot.lattice import (
 )
 from ptplot.science.plot.utils import faded
 from ptplot.science.spectrum import CHRW25_NAME, CHW19_NAME, Engine, PowerSpectrumLattice, PowerSpectrumSSM
+from ptplot.science.spectrum.gh21dbpl import JVersion
 from ptplot.tests.plot.test_ps import labels
 
 #: Engines that are quick enough to be drawn in the tests. The SSM is excluded, as it's slow.
@@ -162,6 +163,33 @@ class LatticeFigureTest(TestCase):
                     )
                 title = tp.cast(str, comparison.title)
                 assert (rf"$\alpha = {as_latex(point.alpha)}$" in title) == point_alpha
+
+    def test_lattice_comparison_engine_kwargs(self) -> None:
+        """The engine-specific parameters should be given to the spectra of their engines only."""
+        if not runs():
+            pytest.skip("The data of the lattice simulations is not available.")
+        noise = resolve_noise(None)
+        run = runs()["detonation"]
+        point = self.model.closest_point(run.alpha_n)
+        comparison = lattice_comparison_at_point(
+            point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS,
+            engine_kwargs={Engine.GH21dbpl: {"J_version": JVersion.SOURCE_LIFETIME_FACTOR}}
+        )
+        default = lattice_comparison_at_point(point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS)
+        spectrum = point.power_spectrum(
+            engine=Engine.GH21dbpl, v_wall=run.v_wall, alpha=run.alpha_n, J_version=JVersion.SOURCE_LIFETIME_FACTOR
+        )
+        np.testing.assert_allclose(
+            comparison.curves[Engine.GH21dbpl.value].omgw0_h2, spectrum.power_spectrum(noise.f, noise=noise)[0],
+            rtol=1e-12
+        )
+        assert not np.allclose(
+            comparison.curves[Engine.GH21dbpl.value].omgw0_h2, default.curves[Engine.GH21dbpl.value].omgw0_h2,
+            rtol=1e-3, atol=0
+        )
+        for name, curve in default.curves.items():
+            if name != Engine.GH21dbpl.value:
+                np.testing.assert_allclose(comparison.curves[name].omgw0_h2, curve.omgw0_h2, rtol=1e-12)
 
     @staticmethod
     def test_lattice_comparison_r_star() -> None:

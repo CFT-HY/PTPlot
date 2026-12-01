@@ -13,10 +13,14 @@ from pttools.ssm.suppression import DEFAULT_SUPPRESSION, SuppressionMethod
 import pytest
 
 from ptplot import PTPLOT_DIR
+from ptplot.science.spectrum import Engine, power_spectrum
+from ptplot.science.spectrum.base import PowerSpectrum
 from ptplot.science.spectrum.gh21dbpl import (
+    GH21DBPL_J_VERSION,
     SSM_DATA_PATH,
     GH21dbpl,
     GH21dbplParams,
+    JVersion,
     M,
     cached_dbpl_fit,
     data_key,
@@ -134,6 +138,63 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         spectrum = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1)
         assert spectrum.kinetic_energy_fraction == pytest.approx(K, rel=1e-12)
         assert spectrum.J() == pytest.approx(0.1 * (1 - (1 + 2 * 0.1 / np.sqrt(K))**-0.5), rel=1e-12)
+
+    def test_J_versions(self) -> None:
+        r"""Each version of $J$ should have its own equation, and the default should be that of :gowling_2021:`\ `.
+
+        The reference value of :py:attr:`JVersion.SOURCE_LIFETIME_FACTOR` is the output of the code
+        when the versions were added.
+        """
+        K = 0.03690783215418014
+        r_star = 0.1
+        spectra = {
+            version: GH21dbpl(v_wall=0.6, alpha=0.1, r_star=r_star, J_version=version) for version in JVersion
+        }
+        default = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=r_star)
+        assert default.J_version == GH21DBPL_J_VERSION == JVersion.SQRT_NO_ADIABATIC_INDEX
+        assert default.J() == spectra[JVersion.SQRT_NO_ADIABATIC_INDEX].J()
+
+        adiabatic_index = spectra[JVersion.SQRT].adiabatic_index
+        assert adiabatic_index == pytest.approx(4 / 3, rel=1e-14)
+        assert spectra[JVersion.SQRT].J() == pytest.approx(
+            r_star * (1 - (1 + 2 * r_star / np.sqrt(K / adiabatic_index))**-0.5), rel=1e-12
+        )
+        assert spectra[JVersion.SQRT].J() == pytest.approx(PowerSpectrum.J(default, old=True), rel=1e-14)
+
+        lifetime = spectra[JVersion.SOURCE_LIFETIME_FACTOR]
+        assert lifetime.J() == pytest.approx(r_star * lifetime.H_star_eta_v, rel=1e-14)
+        assert lifetime.J() == pytest.approx(PowerSpectrum.J(default, old=False), rel=1e-14)
+        assert lifetime.J() == pytest.approx(0.037540961642673926, rel=1e-12)
+
+        # The peak amplitude, and therefore the whole spectrum, scales with J.
+        f = np.array([1e-4, 1e-3, 1e-2])
+        for spectrum in spectra.values():
+            assert spectrum.omega_peak_h2() == pytest.approx(
+                default.omega_peak_h2() * spectrum.J() / default.J(), rel=1e-12
+            )
+            np.testing.assert_allclose(
+                spectrum.power_spectrum(f)[0], default.power_spectrum(f)[0] * spectrum.J() / default.J(), rtol=1e-12
+            )
+        # The version can be given as a string, and through power_spectrum() of ptplot.science.spectrum.create.
+        created = power_spectrum(v_wall=0.6, alpha=0.1, r_star=r_star, engine=Engine.GH21dbpl, J_version="sqrt")
+        assert isinstance(created, GH21dbpl)
+        assert created.J_version == JVersion.SQRT
+        assert created.J() == spectra[JVersion.SQRT].J()
+
+    @staticmethod
+    def test_J_version_legacy() -> None:
+        """The legacy version should default to the earlier J, and the argument old should override the version."""
+        spectrum = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1, legacy=True)
+        assert spectrum.J_version == JVersion.SQRT
+        assert spectrum.J() == pytest.approx(PowerSpectrum.J(spectrum, old=True), rel=1e-14)
+        default = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1)
+        assert default.J(old=False) == pytest.approx(PowerSpectrum.J(default, old=False), rel=1e-14)
+
+    @staticmethod
+    def test_J_version_labels() -> None:
+        """Each version should have a distinct label."""
+        labels = [version.label for version in JVersion]
+        assert len(set(labels)) == len(labels)
 
     def test_legacy(self) -> None:
         """The legacy version should reproduce the earlier PTPlot version."""

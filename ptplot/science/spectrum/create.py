@@ -1,5 +1,7 @@
 """Utilities for creating power spectra."""
 
+import typing as tp
+
 import numpy as np
 from pttools.models import ConstCSModel, Model
 from pttools.ssm.settings import SSMSettings
@@ -29,7 +31,8 @@ def power_spectrum(
         parallel: bool = True,
         legacy_nucleation_cs_max: bool = False,
         cache: bool = False,
-        ssm_settings: SSMSettings | None = None) -> PowerSpectrum:
+        ssm_settings: SSMSettings | None = None,
+        **kwargs: tp.Any) -> PowerSpectrum:
     r"""Create a power spectrum object from the given parameters.
 
     :param css2: $c_{s,s}^2$, sound speed squared in the symmetric phase, for the SSM, see :py:func:`ssm_model`
@@ -45,6 +48,8 @@ def power_spectrum(
         which may therefore have been made elsewhere, e.g. for
         :py:meth:`~ptplot.science.spectrum.base.PowerSpectrum.record`.
     :param ssm_settings: Accuracy settings of the PTtools spectra of the SSM engine
+    :param kwargs: Engine-specific parameters of the spectrum class of the engine,
+        e.g. ``J_version`` of :py:class:`ptplot.science.spectrum.gh21dbpl.GH21dbpl`
     """
     if engine is None or not engine:
         engine = Engine.DEFAULT
@@ -60,7 +65,7 @@ def power_spectrum(
             alpha=alpha, r_star=r_star, ubarf=ubarf,
             f_star0_factor=f_star0_factor,
             parallel=parallel, legacy_nucleation_cs_max=legacy_nucleation_cs_max, model=model,
-            settings=ssm_settings
+            settings=ssm_settings, **kwargs
         )
     spectrum_class = ENGINE_SPECTRUM_CLASSES[engine]
     return (spectrum_class.cached if cache else spectrum_class)(
@@ -68,7 +73,8 @@ def power_spectrum(
         v_wall=v_wall, adiabatic_index=adiabatic_index,
         alpha=alpha, r_star=r_star, ubarf=ubarf,
         f_star0_factor=f_star0_factor,
-        legacy_nucleation_cs_max=legacy_nucleation_cs_max
+        legacy_nucleation_cs_max=legacy_nucleation_cs_max,
+        **kwargs
     )
 
 

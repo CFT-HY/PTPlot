@@ -33,9 +33,13 @@ of the data are drawn.
 
 The figures are drawn in the same style as those of ``examples.ps.chrw25``,
 and CosWG24bpl is left out of them by default.
+The figures are drawn with each version of the combined lifetime factor $J$ of GH21dbpl,
+see :py:class:`ptplot.science.spectrum.gh21dbpl.JVersion`, which is given in the title.
 The figures are saved as ``SLUG_chrw25_RUN_ps`` in the same subdirectory
 ``singlets`` of the directory of each file format as the figures of
 ``examples.snr.singlets``, e.g. ``png/singlets/singlet_jonathan_chrw25_deflagration_ps.png``.
+The figures with a $J$ other than the default :py:data:`ptplot.science.spectrum.gh21dbpl.GH21DBPL_J_VERSION`
+have the suffix ``_J_VERSION``, e.g. ``singlet_jonathan_chrw25_deflagration_ps_J_sqrt.png``.
 The figures with the suffix ``_paper`` have no title and no SNRs in the legend.
 The SNRs are saved as CSV files in ``csv/singlets``, with the same names as the figures.
 The settings can be changed with the command-line arguments,
@@ -45,6 +49,8 @@ with the functions of ``examples.ps.chrw25``.
 """
 
 import argparse
+from collections.abc import Iterable
+from dataclasses import replace
 import logging
 
 from matplotlib.figure import Figure
@@ -62,6 +68,8 @@ if __name__ == "__main__":
 from examples.snr.singlets import SLUGS, SUBDIR
 from ptplot.models import Model
 from ptplot.science.plot.lattice import lattice_comparisons
+from ptplot.science.spectrum import Engine
+from ptplot.science.spectrum.gh21dbpl import GH21DBPL_J_VERSION, JVersion
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -70,7 +78,8 @@ logger: logging.Logger = logging.getLogger(__name__)
 def main(
         coswg24bpl: bool = False,
         nucleation_suppression: bool = False,
-        point_alpha: bool = False) -> dict[str, Figure]:
+        point_alpha: bool = False,
+        J_versions: Iterable[JVersion] = tuple(JVersion)) -> dict[str, Figure]:
     r"""Compare the spectra of the lattice simulations to those of the engines at the points of the singlet models.
 
     :param coswg24bpl: Whether to include CosWG24bpl
@@ -79,6 +88,8 @@ def main(
         see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`
     :param point_alpha: Whether to give the engines the $\alpha$ of the points instead of the $\alpha_n$
         of the simulations
+    :param J_versions: Versions of the combined lifetime factor $J$ of GH21dbpl, for each of which
+        the figures are drawn
     :return: Figures by their paths within the directory of each file format
     """
     runs, references = load_runs()
@@ -90,12 +101,18 @@ def main(
     figs = {}
     for model in Model.objects.filter(slug__in=SLUGS).prefetch_related("points"):
         logger.info("##### Processing model: %s", model.name)
-        for name, comparison in lattice_comparisons(
-                model, runs, engines=engines, references=references,
-                nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None, point_alpha=point_alpha).items():
-            fig_name = f"chrw25_{name}_ps"
-            with log_exceptions(logger, "Failed to plot %s for %s", fig_name, model.name):
-                figs |= comparison_figures(comparison, model_fig_path(model, fig_name, subdir=SUBDIR))
+        for J_version in J_versions:
+            suffix = "" if J_version == GH21DBPL_J_VERSION else f"_J_{J_version}"
+            for name, comparison in lattice_comparisons(
+                    model, runs, engines=engines, references=references,
+                    nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None, point_alpha=point_alpha,
+                    engine_kwargs={Engine.GH21dbpl: {"J_version": J_version}}).items():
+                fig_name = f"chrw25_{name}_ps{suffix}"
+                with log_exceptions(logger, "Failed to plot %s for %s", fig_name, model.name):
+                    figs |= comparison_figures(
+                        replace(comparison, title=f"{comparison.title}\nGH21dbpl: {J_version.label}"),
+                        model_fig_path(model, fig_name, subdir=SUBDIR)
+                    )
     return figs
 
 

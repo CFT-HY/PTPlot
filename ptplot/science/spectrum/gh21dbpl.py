@@ -19,6 +19,7 @@ The figures of the article (fig. 3 and fig. 11) of v2 were plotted from the latt
 """
 
 import dataclasses
+import enum
 import functools
 import logging
 import os
@@ -46,11 +47,13 @@ from ptplot.science.type_hints import FloatOrArr
 from ptplot.science.utils import ptplot_version
 
 __all__ = [
+    "GH21DBPL_J_VERSION",
     "SSM_DATA_PATH",
     "SSM_FIT_PATH",
     "GH21dbpl",
     "GH21dbplFit",
     "GH21dbplParams",
+    "JVersion",
     "M",
     "cached_dbpl_fit",
     "data_key",
@@ -134,6 +137,46 @@ class GH21dbplFit:
         return float(np.exp(log_omp)), float(np.exp(log_zb)), float(np.exp(log_zp)), float(b)
 
 
+@enum.unique
+class JVersion(enum.StrEnum):
+    r"""Versions of the combined lifetime factor $J \equiv r_* \mathcal{H}_* \eta_\text{v}$ of :py:class:`GH21dbpl`.
+
+    The versions differ in how long the source of the GWs is assumed to last.
+    See :py:meth:`GH21dbpl.J`.
+    This is defined before :py:class:`GH21dbpl`, as it is the type of one of its parameters.
+    """
+
+    #: $J = r_* \mathcal{H}_* \eta_\text{v}$ with the effective source lifetime $\mathcal{H}_* \eta_\text{v}$
+    #: of the source lifetime factor :py:meth:`ptplot.science.spectrum.base.PowerSpectrum.source_lifetime_factor`,
+    #: see :py:func:`pttools.ssm.scaling.J`.
+    #: This is the $J$ of most engines, see :py:meth:`ptplot.science.spectrum.base.PowerSpectrum.J`.
+    SOURCE_LIFETIME_FACTOR = "source_lifetime_factor"
+    #: $J = r_* \left(1 - \frac{1}{\sqrt{1 + 2x}} \right)$ with $x = \frac{r_*}{\sqrt{K / \Gamma}}$,
+    #: see :py:func:`pttools.ssm.scaling.J_old`.
+    #: This is the $J$ of the ``legacy`` version of :py:class:`GH21dbpl`.
+    SQRT = "sqrt"
+    #: $J = r_* \left(1 - \frac{1}{\sqrt{1 + 2x}} \right)$ with $x = \frac{r_*}{\sqrt{K}}$,
+    #: :gowling_2021:`\ ` eq. 2.7, 2.8.
+    #: This is the default $J$ of :py:class:`GH21dbpl`.
+    SQRT_NO_ADIABATIC_INDEX = "sqrt_no_adiabatic_index"
+
+    @property
+    def label(self) -> str:
+        """Label of the version as LaTeX math, e.g. for figure titles."""
+        match self:
+            case JVersion.SOURCE_LIFETIME_FACTOR:
+                return r"$J = r_* \mathcal{H}_* \eta_\mathrm{v}$"
+            case JVersion.SQRT:
+                return r"$J$ with $x = r_* / \sqrt{K / \Gamma}$"
+            case JVersion.SQRT_NO_ADIABATIC_INDEX:
+                return r"$J$ with $x = r_* / \sqrt{K}$"
+
+
+#: Version of $J$ of :gowling_2021:`\ ` eq. 2.7, 2.8, which is the default of :py:class:`GH21dbpl`.
+#: This is defined after :py:class:`JVersion`, as it is one of its values.
+GH21DBPL_J_VERSION: JVersion = JVersion.SQRT_NO_ADIABATIC_INDEX
+
+
 class GH21dbpl(CosWG20):
     r"""
     Double broken power law (DBPL) power spectrum of Gowling & Hindmarsh (2021).
@@ -151,6 +194,7 @@ class GH21dbpl(CosWG20):
     ``suppression=pttools.ssm.suppression.DEFAULT_SUPPRESSION, suppression_method=SuppressionMethod.EXT_CONSTANT``.
     The SSM fit covers $0.4 \leq v_{\text{wall}} \leq 0.9$ and $0.01 \leq \alpha_n \leq 0.5$.
     Outside this range the parameters at the closest edge of the grid are used.
+    The version of the combined lifetime factor $J$ can be chosen with ``J_version``, see :py:class:`JVersion`.
 
     With ``legacy=True``, this is the earlier DBPL of PTPlot, based on
     :hakkinen_ptplot:`\ `, :hakkinen_msc:`\ ` and :gw_pt_ssm:`\ `,
@@ -190,6 +234,7 @@ class GH21dbpl(CosWG20):
             suppression_method: SuppressionMethod = SuppressionMethod.EXT_FILL,
             data_path: str | os.PathLike[str] = SSM_DATA_PATH,
             fit_path: str | os.PathLike[str] = SSM_FIT_PATH,
+            J_version: JVersion | None = None,
         ):
         r"""Create a DBPL power spectrum.
 
@@ -206,9 +251,15 @@ class GH21dbpl(CosWG20):
         :param data_path: Path to the SSM spectra, see :py:func:`cached_dbpl_fit`. Not used with ``legacy``.
         :param fit_path: Path to the cache file of the fit, see :py:func:`cached_dbpl_fit`.
             Not used with ``legacy``.
+        :param J_version: Version of the combined lifetime factor $J$, see :py:meth:`J`.
+            Defaults to :py:data:`GH21DBPL_J_VERSION` of :gowling_2021:`\ `,
+            or to :py:attr:`JVersion.SQRT` with ``legacy``.
         """
         #: Whether this is the earlier DBPL of PTPlot instead of the SSM fit of :gowling_2021:`\ `
         self.legacy: bool = legacy
+        #: Version of the combined lifetime factor $J$, see :py:meth:`J`
+        self.J_version: JVersion = (JVersion.SQRT if legacy else GH21DBPL_J_VERSION) \
+            if J_version is None else JVersion(J_version)
         super().__init__(
             T_star=T_star, g_star=g_star, v_wall=v_wall,
             alpha=alpha, beta_tilde=beta_tilde,
@@ -250,16 +301,28 @@ class GH21dbpl(CosWG20):
         self.rb: float = self.zb / self.zp
 
     def J(self, old: bool | None = None) -> float:
-        r"""Combined lifetime factor $J$.
+        r"""Combined lifetime factor $J$ of the version :py:attr:`J_version`.
 
-        $$J = r_* \left(1 - \frac{1}{\sqrt{1 + 2x}} \right), \quad x = \frac{r_*}{\sqrt{K}}$$
-        :gowling_2021:`\ ` eq. 2.7, 2.8.
-        This differs from :py:func:`pttools.ssm.scaling.J_old` by having $\sqrt{K}$ instead of $\sqrt{K / \Gamma}$
-        in $x$. With ``legacy`` or with ``old`` given, this is :py:meth:`PowerSpectrum.J`.
+        By default, this is that of :gowling_2021:`\ ` eq. 2.7, 2.8 (:py:attr:`JVersion.SQRT_NO_ADIABATIC_INDEX`),
+        $$J = r_* \left(1 - \frac{1}{\sqrt{1 + 2x}} \right), \quad x = \frac{r_*}{\sqrt{K}}.$$
+        This differs from :py:func:`pttools.ssm.scaling.J_old` (:py:attr:`JVersion.SQRT`)
+        by having $\sqrt{K}$ instead of $\sqrt{K / \Gamma}$ in $x$.
+        With :py:attr:`JVersion.SOURCE_LIFETIME_FACTOR`, this is :py:func:`pttools.ssm.scaling.J`
+        with the effective source lifetime of the source lifetime factor, as for most engines.
+        With ``old`` given, this is :py:meth:`PowerSpectrum.J`, regardless of :py:attr:`J_version`.
+
+        :param old: Use :py:meth:`PowerSpectrum.J` with this ``old`` instead of :py:attr:`J_version`
+        :return: $J$
         """
-        if self.legacy or old is not None:
+        if old is not None:
             return super().J(old=old)
-        return J_old(r_star=self.r_star, K=self.kinetic_energy_fraction, adiabatic_index=1.)
+        match self.J_version:
+            case JVersion.SOURCE_LIFETIME_FACTOR:
+                return super().J(old=False)
+            case JVersion.SQRT:
+                return super().J(old=True)
+            case JVersion.SQRT_NO_ADIABATIC_INDEX:
+                return J_old(r_star=self.r_star, K=self.kinetic_energy_fraction, adiabatic_index=1.)
 
     def m[T: FloatOrArr](self, b: T | None = None) -> T:
         r"""Compute the value $m$ used in the spectral shape function M(s).
