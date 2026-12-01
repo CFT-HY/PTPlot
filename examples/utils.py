@@ -61,7 +61,18 @@ def model_csv_path(
     :param subdir: Subdirectory within the CSV directory, defaults to the slug of the model
     :return: Path of the CSV file
     """
-    return csv_path(Path(model.slug if subdir is None else subdir) / f"{model.slug}_{name}", fig_dir=fig_dir)
+    return csv_path(model_fig_path(model, name, subdir=subdir), fig_dir=fig_dir)
+
+
+def model_fig_path(model: "Model", name: str, subdir: str | None = None) -> Path:
+    """Path of a figure of a model as ``SUBDIR/SLUG_NAME`` within the directory of each format.
+
+    :param model: Model of the figure
+    :param name: Name of the figure
+    :param subdir: Subdirectory within the directory of each format, defaults to the slug of the model
+    :return: Path of the figure without the suffix
+    """
+    return Path(model.slug if subdir is None else subdir) / f"{model.slug}_{name}"
 
 
 @copy_docstring_dec(plot_utils.save_and_show_fig)
@@ -120,7 +131,7 @@ def save_model_fig(
     :param fig_dir: Figure directory
     :param subdir: Subdirectory within the directory of each format, defaults to the slug of the model
     """
-    save_fig(fig, Path(model.slug if subdir is None else subdir) / f"{model.slug}_{name}", fig_dir=fig_dir)
+    save_fig(fig, model_fig_path(model, name, subdir=subdir), fig_dir=fig_dir)
 
 
 def save_model_html(

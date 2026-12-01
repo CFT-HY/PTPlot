@@ -8,7 +8,7 @@ with the spectra of the engines at the parameter values of the simulations.
 The simulated spectra are those of the last time step of the data,
 see :py:meth:`pttools.lattice.run_spectra.LatticeRunSpectra.last_step`,
 which is also the last time step of the extrapolation of the GW power to late times,
-as in the example ``examples.snr.singlets``.
+as in the example ``examples.ps.chrw25_singlets``.
 They are converted to the GW power spectrum today from the GW power spectrum $\mathcal{P}_\text{gw}$
 that has accumulated by the time step (faded), and scaled to the asymptotic GW power,
 see :py:attr:`ptplot.science.spectrum.lattice.PowerSpectrumLattice.omgw0_h2` and
@@ -40,7 +40,7 @@ These runs were made with an older version of the simulation code,
 whose power spectra are 10-30 % larger than the global quantities of the same runs,
 see :py:mod:`pttools.lattice.chw19`.
 The figures are drawn with :py:mod:`ptplot.science.plot.lattice`, in the same style as those of
-``examples.snr.singlets``. The figures with the suffix ``_paper`` have no title and no SNRs in the legend.
+``examples.ps.chrw25_singlets``. The figures with the suffix ``_paper`` have no title and no SNRs in the legend.
 The SNRs are saved as CSV files in the directory ``csv``, with the same names as the figures.
 """
 

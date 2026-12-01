@@ -114,6 +114,14 @@ def test_figure_title() -> None:
     assert r"v_\mathrm{w}" not in p.figure_title(v_wall=False)
 
 
+def test_figure_title_alpha() -> None:
+    r"""The title should contain $\alpha$ only if requested."""
+    p = point()
+    assert r"\alpha" in p.title
+    assert p.figure_title(alpha=False) == p.title.replace(r"$\alpha = 0.1$, ", "")
+    assert r"\alpha" not in p.figure_title(alpha=False, v_wall=False)
+
+
 class PointBaseTest(TestCase):
     """Tests for the methods inherited from :py:class:`ptplot.science.point.PointBase`."""
 

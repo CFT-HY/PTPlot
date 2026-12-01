@@ -216,14 +216,15 @@ class ParameterChoice(PointBase, models.Model):
             raise ValueError("Got no CSV data.")
         return csv
 
-    def figure_title(self, v_wall: bool = True) -> str:
+    def figure_title(self, v_wall: bool = True, alpha: bool = True) -> str:
         r"""Title of the figures of this point, containing $\alpha$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$.
 
         :param v_wall: Whether to include $v_\text{wall}$, e.g. not when the figure uses another $v_\text{wall}$
+        :param alpha: Whether to include $\alpha$, e.g. not when the figure uses another $\alpha$
         :return: Title
         """
         return ", ".join([
-            rf"$\alpha = {as_latex(self.alpha)}$",
+            *([rf"$\alpha = {as_latex(self.alpha)}$"] if alpha else []),
             rf"$\beta/H_* = {as_latex(self.beta_tilde)}$",
             *([rf"$v_\mathrm{{w}} = {as_latex(self.v_wall_value)}$"] if v_wall else []),
             rf"$T_* = {as_latex(self.T_star_value)}$ GeV",

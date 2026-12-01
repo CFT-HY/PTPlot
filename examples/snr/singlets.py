@@ -23,25 +23,8 @@ As the simulations have no $\beta/H_*$, the highlighted points have that of the 
 whose $\alpha_n$ is closest to that of the simulation, see :py:meth:`ptplot.models.model.Model.lattice_point`.
 With ``--highlight-closest-points``, these closest points of the model are highlighted instead,
 see :py:func:`ptplot.methods.lattice.find_closest_points`.
-For each of these closest points, the GW power spectra of the simulation are compared to those of the engines,
-see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`.
-The lattice spectra are drawn only if the data of the simulations is available,
-see :py:func:`pttools.lattice.chrw25.chrw25_data_dir`.
-The $r_*$ of the lattice spectra is computed with the nucleation type of the simulations,
-which is simultaneous nucleation, and therefore does not include the thermal suppression of nucleation
-for deflagrations.
-This is also the $r_*$ of the SSM spectrum with simultaneous nucleation and of the other engines.
-With ``--nucleation-suppression``, they are instead evaluated at the $r_*$ of the SSM spectrum
-with exponential nucleation, which includes it.
-The spectra of the $960^3$ simulations of :cutting_2019:`\ ` with the same $v_\text{wall}$ and $\alpha_n$
-(see :py:data:`ptplot.science.plot.lattice.CHW19_RUNS`) are drawn as well if their data is available,
-see :py:func:`ptplot.science.plot.lattice.load_chw19_references`.
-As in ``examples.ps.plot_lattice``, only their spectra of the GW power that has accumulated by the last time step
-of the data are drawn.
-These figures are drawn in the same style as those of ``examples.ps.plot_lattice``,
-and CosWG24bpl is left out of them by default.
-The lattice figures with the suffix ``_paper`` have no title and no SNRs in the legend,
-and the SNRs are saved as CSV files in ``csv/singlets``, with the same names as the figures.
+The GW power spectra of the simulations are compared to those of the engines
+at the parameters highlighted by default in the example ``examples.ps.chrw25_singlets``.
 
 The figures are saved in the ``singlets`` subdirectory of the directory of each file format,
 e.g. ``png/singlets``, and the interactive versions of the individual SNR figures as HTML files
@@ -56,12 +39,11 @@ from pathlib import Path
 
 from matplotlib.figure import Figure
 import numpy as np
-from pttools.lattice import CHRW25_RUNS, load_chrw25_runs
-from pttools.ssm.nucleation import NucType
+from pttools.lattice import CHRW25_RUNS
 from pttools.utils.exceptions import log_exceptions
 from pttools.utils.time import log_duration
 
-from examples.utils import model_csv_path, save_fig, save_model_fig, save_snr_figures, snr_histograms
+from examples.utils import save_fig, save_model_fig, save_snr_figures, snr_histograms
 from ptplot.methods import find_closest_points, setup_django
 
 if __name__ == "__main__":
@@ -69,7 +51,6 @@ if __name__ == "__main__":
 
 from ptplot.methods import Statistic, n_workers
 from ptplot.models import Model
-from ptplot.science.plot.lattice import lattice_comparisons, load_chw19_references
 from ptplot.science.snr.grid import GridAxes, SNRGrid
 from ptplot.science.snr.grid_comparison import engine_comparisons
 from ptplot.science.spectrum import Engine
@@ -183,9 +164,7 @@ def main(
         alpha_n_max: float | None = ALPHA_N_MAX,
         T_star_statistic: Statistic | str = Statistic.MEAN,  # noqa: N803
         histogram_coswg24bpl: bool = True,
-        lattice_coswg24bpl: bool = False,
-        highlight_closest_points: bool = False,
-        nucleation_suppression: bool = False) -> None:
+        highlight_closest_points: bool = False) -> None:
     r"""Create the figures of the singlet scalar models.
 
     :param alpha_n_max: Maximum $\alpha_n$ of the $(\alpha_n, \beta/H_*)$ figures,
@@ -193,21 +172,13 @@ def main(
     :param T_star_statistic: Which statistic of the $T_*$ of the points to use for the SNR grids,
         e.g. ``"mean"`` or ``"median"``
     :param histogram_coswg24bpl: Whether to include CosWG24bpl in the histograms
-    :param lattice_coswg24bpl: Whether to include CosWG24bpl in the comparisons with the lattice simulations
     :param highlight_closest_points: Whether to highlight the points of the models whose $\alpha_n$ is closest
         to those of the lattice simulations instead of the parameters of the simulations
-    :param nucleation_suppression: Whether to compute the $r_*$ of the lattice spectra with exponential nucleation,
-        which includes the thermal suppression of nucleation, instead of the nucleation type of the simulations,
-        see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`
     """
     T_star_statistic = Statistic(T_star_statistic)  # noqa: N806
     # This is a heavy computation, so you may want to limit the number of workers on a shared system.
     max_workers = n_workers()
     logger.info("Creating the singlet figures with %d parallel workers.", max_workers)
-    runs = load_chrw25_runs(missing_ok=True)
-    references = load_chw19_references() if runs else {}
-    # The SSM is always included, as the r_star of the lattice spectra is computed from it.
-    lattice_engines = Engine.engines(strong=lattice_coswg24bpl)
     # SNR values of the points of each model for the histogram of all the models
     snr_hists: list[np.ndarray] = []
     for model in Model.objects.filter(slug__in=SLUGS).prefetch_related("points"):
@@ -222,14 +193,6 @@ def main(
         )
         if snr_hist is not None:
             snr_hists.append(snr_hist)
-        for name, comparison in lattice_comparisons(
-                model, runs, engines=lattice_engines, references=references,
-                nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None).items():
-            fig_name = f"lattice_{name}"
-            with log_exceptions(logger, "Failed to save %s for %s", fig_name, model.name):
-                comparison.save_csv(model_csv_path(model, fig_name, subdir=SUBDIR))
-                save(comparison.figure(), model, fig_name)
-                save(comparison.figure(title=False, snr=False), model, f"{fig_name}_paper")
 
     if snr_hists:
         with log_exceptions(logger, "Failed to plot the snr_histogram of all the singlet models"):
@@ -251,24 +214,13 @@ if __name__ == "__main__":
         help="leave CosWG24bpl out of the histograms"
     )
     parser.add_argument(
-        "--lattice-coswg24bpl", action="store_true",
-        help="include CosWG24bpl in the comparisons with the lattice simulations"
-    )
-    parser.add_argument(
         "--highlight-closest-points", action="store_true",
         help="highlight the points of the models closest to the lattice simulations instead of their parameters"
-    )
-    parser.add_argument(
-        "--nucleation-suppression", action="store_true",
-        help="compute the r_star of the lattice spectra with exponential nucleation, "
-             "which includes the thermal suppression of nucleation"
     )
     args = parser.parse_args()
     main(
         alpha_n_max=args.alpha_n_max,
         T_star_statistic=Statistic.MEDIAN if args.median else Statistic.MEAN,
         histogram_coswg24bpl=not args.no_histogram_coswg24bpl,
-        lattice_coswg24bpl=args.lattice_coswg24bpl,
-        highlight_closest_points=args.highlight_closest_points,
-        nucleation_suppression=args.nucleation_suppression
+        highlight_closest_points=args.highlight_closest_points
     )

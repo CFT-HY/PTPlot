@@ -1,6 +1,6 @@
 """Tests for the GW power spectra of lattice simulations.
 
-The reference values were computed with the code of the example ``examples.ps.plot_lattice``
+The reference values were computed with the code of the example ``examples.ps.chrw25``
 before it was moved to :py:mod:`ptplot.science.spectrum.lattice`.
 At that time, PTtools did not yet take into account the expansion of the universe in
 :py:attr:`pttools.lattice.spectrum.LatticeSpectrum.pow_gw`, and therefore the reference values of the spectra

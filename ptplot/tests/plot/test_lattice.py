@@ -90,8 +90,10 @@ class LatticeFigureTest(TestCase):
             point = self.model.closest_point(run.alpha_n)
             ax = fig.get_axes()[0]
             assert ax.get_ylim() == pytest.approx(YLIM)
-            assert point.figure_title(v_wall=False) in ax.get_title()
-            assert point.figure_title() not in ax.get_title()
+            # The engines have the alpha_n of the simulation, which is in the label of the run.
+            assert point.figure_title(v_wall=False, alpha=False) in ax.get_title()
+            assert point.figure_title(v_wall=False) not in ax.get_title()
+            assert run.label_latex in ax.get_title()
             fig_labels = labels(fig)
             assert fig_labels[0].startswith(rf"{CHRW25_NAME}, $\mathcal{{P}}_\mathrm{{gw}}$, $t=")
             assert fig_labels[1] == rf"{CHRW25_NAME}, $\mathcal{{P}}_\mathrm{{gw}}$, $t \to \infty$"
@@ -134,6 +136,32 @@ class LatticeFigureTest(TestCase):
         )
         r_star = point.power_spectrum(v_wall=run.v_wall).r_star
         assert r_star != pytest.approx(point.power_spectrum().r_star)
+
+    def test_lattice_comparison_alpha(self) -> None:
+        r"""The engines should have the $\alpha_n$ of the simulation, or the $\alpha$ of the point if requested.
+
+        The $\beta/H_*$ is that of the point in both cases.
+        """
+        if not runs():
+            pytest.skip("The data of the lattice simulations is not available.")
+        noise = resolve_noise(None)
+        for run in runs().values():
+            point = self.model.closest_point(run.alpha_n)
+            assert point.alpha != pytest.approx(run.alpha_n)
+            for point_alpha, alpha in ((False, run.alpha_n), (True, point.alpha)):
+                comparison = lattice_comparison_at_point(
+                    point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS, point_alpha=point_alpha
+                )
+                for engine in ENGINES:
+                    spectrum = point.power_spectrum(engine=engine, v_wall=run.v_wall, alpha=alpha)
+                    assert (spectrum.alpha, spectrum.beta_tilde) == pytest.approx((alpha, point.beta_tilde))
+                    np.testing.assert_allclose(
+                        comparison.curves[spectrum.SHORT_NAME].omgw0_h2,
+                        spectrum.power_spectrum(noise.f, noise=noise)[0],
+                        rtol=1e-12
+                    )
+                title = tp.cast(str, comparison.title)
+                assert (rf"$\alpha = {as_latex(point.alpha)}$" in title) == point_alpha
 
     @staticmethod
     def test_lattice_comparison_r_star() -> None:
