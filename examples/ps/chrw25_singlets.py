@@ -40,18 +40,20 @@ The figures with the suffix ``_paper`` have no title and no SNRs in the legend.
 The SNRs are saved as CSV files in ``csv/singlets``, with the same names as the figures.
 The settings can be changed with the command-line arguments,
 see ``python -m examples.ps.chrw25_singlets --help``, or with the arguments of :py:func:`main`.
+The runs are loaded, the engines chosen, and the figures and the CSV files saved
+with the functions of ``examples.ps.chrw25``.
 """
 
 import argparse
 import logging
 
 from matplotlib.figure import Figure
-from pttools.lattice import load_chrw25_runs
 from pttools.ssm.nucleation import NucType
 from pttools.utils.exceptions import log_exceptions
 from pttools.utils.time import log_duration
 
-from examples.utils import model_csv_path, model_fig_path, save_and_show_figs
+from examples.ps.chrw25 import comparison_figures, lattice_engines, load_runs
+from examples.utils import model_fig_path, save_and_show_figs
 from ptplot.methods import setup_django
 
 if __name__ == "__main__":
@@ -59,8 +61,7 @@ if __name__ == "__main__":
 
 from examples.snr.singlets import SLUGS, SUBDIR
 from ptplot.models import Model
-from ptplot.science.plot.lattice import lattice_comparisons, load_chw19_references
-from ptplot.science.spectrum import Engine
+from ptplot.science.plot.lattice import lattice_comparisons
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -80,13 +81,12 @@ def main(
         of the simulations
     :return: Figures by their paths within the directory of each file format
     """
-    runs = load_chrw25_runs(missing_ok=True)
+    runs, references = load_runs()
     if not runs:
         logger.warning("The data of Correia et al. was not found. Skipping the example.")
         return {}
-    references = load_chw19_references()
     # The SSM is always included, as the r_star of the lattice spectra is computed from it.
-    engines = Engine.engines(strong=coswg24bpl)
+    engines = lattice_engines(coswg24bpl)
     figs = {}
     for model in Model.objects.filter(slug__in=SLUGS).prefetch_related("points"):
         logger.info("##### Processing model: %s", model.name)
@@ -95,10 +95,7 @@ def main(
                 nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None, point_alpha=point_alpha).items():
             fig_name = f"chrw25_{name}_ps"
             with log_exceptions(logger, "Failed to plot %s for %s", fig_name, model.name):
-                comparison.save_csv(model_csv_path(model, fig_name, subdir=SUBDIR))
-                figs[str(model_fig_path(model, fig_name, subdir=SUBDIR))] = comparison.figure()
-                figs[str(model_fig_path(model, f"{fig_name}_paper", subdir=SUBDIR))] = \
-                    comparison.figure(title=False, snr=False)
+                figs |= comparison_figures(comparison, model_fig_path(model, fig_name, subdir=SUBDIR))
     return figs
 
 

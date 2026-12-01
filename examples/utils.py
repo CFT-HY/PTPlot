@@ -48,22 +48,6 @@ def csv_path(path: str | os.PathLike[str], fig_dir: str | os.PathLike[str] = FIG
     return path.with_name(f"{path.name}.csv")
 
 
-def model_csv_path(
-        model: "Model",
-        name: str,
-        fig_dir: str | os.PathLike[str] = FIG_DIR,
-        subdir: str | None = None) -> Path:
-    """Path of a CSV file of a figure of a model as ``FIG_DIR/csv/SUBDIR/SLUG_NAME.csv``, see :py:func:`save_model_fig`.
-
-    :param model: Model of the figure
-    :param name: Name of the figure
-    :param fig_dir: Figure directory
-    :param subdir: Subdirectory within the CSV directory, defaults to the slug of the model
-    :return: Path of the CSV file
-    """
-    return csv_path(model_fig_path(model, name, subdir=subdir), fig_dir=fig_dir)
-
-
 def model_fig_path(model: "Model", name: str, subdir: str | None = None) -> Path:
     """Path of a figure of a model as ``SUBDIR/SLUG_NAME`` within the directory of each format.
 

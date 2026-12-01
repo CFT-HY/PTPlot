@@ -41,15 +41,21 @@ whose power spectra are 10-30 % larger than the global quantities of the same ru
 see :py:mod:`pttools.lattice.chw19`.
 The figures are drawn with :py:mod:`ptplot.science.plot.lattice`, in the same style as those of
 ``examples.ps.chrw25_singlets``. The figures with the suffix ``_paper`` have no title and no SNRs in the legend.
-The SNRs are saved as CSV files in the directory ``csv``, with the same names as the figures.
+The figures are saved as ``chrw25_RUN_ps``, e.g. ``png/chrw25_deflagration_ps.png``,
+and the SNRs as CSV files in the directory ``csv``, with the same names as the figures.
+CosWG24bpl is left out by default, and it can be included with ``--coswg24bpl``,
+see ``python -m examples.ps.chrw25 --help``.
+
+The functions of this example are also used by ``examples.ps.chrw25_singlets``.
 """
 
+import argparse
 import logging
-from pathlib import Path
+import os
 import typing as tp
 
 from matplotlib.figure import Figure
-from pttools.lattice import CHRW25_RUNS, LatticeRun, LatticeRunParams, chrw25_data_dir, load_chrw25_run
+from pttools.lattice import LatticeRun, load_chrw25_runs
 from pttools.utils.time import log_duration
 
 from examples.utils import csv_path, save_and_show_figs
@@ -66,19 +72,19 @@ R_STAR: float = 0.1
 
 
 def compare_lattice(
-        meta: LatticeRunParams,
-        path: Path,
-        engine: Engine | str | tp.Iterable[Engine] | None = None,
+        run: LatticeRun,
+        engines: tp.Iterable[Engine] | None = None,
         r_star: float = R_STAR,
         T_star: float = const.DEFAULT_T_STAR,
         g_star: float = const.DEFAULT_G_STAR,
         noise: Noise | None = None,
-        chw19_run: LatticeRun | None = None) -> LatticeComparison:
+        reference: LatticeRun | None = None) -> LatticeComparison:
     r"""Compare the simulated GW power spectrum to the spectra of the engines.
 
     The engines are given $v_\text{wall}$ and $\alpha_n$ of the simulation, and $r_*$.
-    The mean adiabatic index $\Gamma$ is that of the bag model fluid shell with these parameters,
-    as used by the Sound Shell Model.
+    The mean adiabatic index $\Gamma$ of the engines is their default,
+    not that of the bag model fluid shell with these parameters,
+    as that would give them information that they would not have by themselves.
     The SSM spectrum is drawn with both exponential and simultaneous nucleation,
     see :py:func:`ptplot.science.plot.lattice.ssm_curves`.
 
@@ -89,57 +95,97 @@ def compare_lattice(
     The spectrum of the corresponding run of :cutting_2019:`\ ` is drawn only as it is,
     see the description of this example.
 
-    :param meta: metadata of the simulation run
-    :param path: root directory of the data
-    :param engine: engine or engines to model the spectrum with,
-        defaults to all engines except those for strong transitions only
+    :param run: the simulation run
+    :param engines: engines to model the spectrum with, defaults to those of :py:func:`lattice_engines`
     :param r_star: $r_*$, Hubble-scaled mean bubble spacing
     :param T_star: $T_*$, temperature at the time of GW production
     :param g_star: $g_*$, degrees of freedom
     :param noise: which noise curve to use
-    :param chw19_run: the run of :cutting_2019:`\ ` with the same parameters,
+    :param reference: the run of :cutting_2019:`\ ` with the same parameters,
         see :py:data:`ptplot.science.plot.lattice.CHW19_RUNS`
     :return: the comparison, from which the figures can be drawn
     """
-    run = load_chrw25_run(meta.name, path=path)
     spectrum = PowerSpectrumLattice(run, r_star=r_star, T_star=T_star, g_star=g_star, name=CHRW25_NAME)
     logger.info("Plotting the power spectra of the %s run with r_star=%s.", run.name, r_star)
     logger.info("%s: Omega_gw^inf / Omega_gw(t) = %s", run.name, spectrum.asymptote_ratio)
     spectra = [
         power_spectrum(
             v_wall=run.v_wall, alpha=run.alpha_n, r_star=r_star,
-            T_star=T_star, g_star=g_star, adiabatic_index=spectrum.bubble.mean_adiabatic_index,
+            T_star=T_star, g_star=g_star,
+            # Passing the adiabatic index to the other engines would give them
+            # additional information they wouldn't have by themselves.
+            # adiabatic_index=spectrum.bubble.mean_adiabatic_index,
             engine=spectrum_engine
         )
-        for spectrum_engine in Engine.engines(engine, strong=bool(engine))
+        for spectrum_engine in (lattice_engines() if engines is None else engines)
     ]
-    references = [] if chw19_run is None else [
-        PowerSpectrumLattice(chw19_run, r_star=r_star, T_star=T_star, g_star=g_star, name=CHW19_NAME)
+    references = [] if reference is None else [
+        PowerSpectrumLattice(reference, r_star=r_star, T_star=T_star, g_star=g_star, name=CHW19_NAME)
     ]
     return lattice_comparison(
-        spectrum, spectra, noise=noise, title=rf"{meta.label_latex}, $r_*={r_star}$", references=references
+        spectrum, spectra, noise=noise, title=rf"{run.label_latex}, $r_*={r_star}$", references=references
     )
 
 
+def comparison_figures(comparison: LatticeComparison, path: str | os.PathLike[str]) -> dict[str, Figure]:
+    """Save the SNRs of a comparison as a CSV file, and draw its figures.
+
+    :param comparison: the comparison
+    :param path: path of the figure within the directory of each file format, without the suffix
+    :return: the figure with the title and the SNRs, and the figure without them with the suffix ``_paper``,
+        by their paths
+    """
+    comparison.save_csv(csv_path(path))
+    return {
+        str(path): comparison.figure(),
+        f"{path}_paper": comparison.figure(title=False, snr=False),
+    }
+
+
+def lattice_engines(coswg24bpl: bool = False) -> list[Engine]:
+    """Engines of the comparisons, which include the SSM.
+
+    :param coswg24bpl: whether to include CosWG24bpl, which is for strong transitions only
+    """
+    return Engine.engines(log=True, strong=coswg24bpl)
+
+
+def load_runs() -> tuple[dict[str, LatticeRun], dict[str, LatticeRun]]:
+    r"""Load the runs of :correia_2025:`\ `, and those of :cutting_2019:`\ ` with the same parameters.
+
+    :return: the runs of :correia_2025:`\ ` and the reference runs of :cutting_2019:`\ `
+        by the keys of :py:data:`pttools.lattice.chrw25.CHRW25_RUNS`.
+        These are empty if the data is not available.
+    """
+    runs = load_chrw25_runs(missing_ok=True)
+    return runs, load_chw19_references() if runs else {}
+
+
 @log_duration
-def main() -> dict[str, Figure]:
-    """Plot the spectra of the simulations of Correia et al. and Cutting et al., and of the engines."""
+def main(coswg24bpl: bool = False) -> dict[str, Figure]:
+    """Plot the spectra of the simulations of Correia et al. and Cutting et al., and of the engines.
+
+    :param coswg24bpl: whether to include CosWG24bpl
+    :return: the figures by their paths within the directory of each file format
+    """
     setup_logging()
-    path = chrw25_data_dir()
-    if path is None:
+    runs, references = load_runs()
+    if not runs:
         logger.warning("The data of Correia et al. was not found. Skipping the example.")
         return {}
-    chw19_runs = load_chw19_references()
-    engines = Engine.engines(log=True, strong=False)
     figs = {}
-    for name, meta in CHRW25_RUNS.items():
-        fig_name = f"lattice_{name}_ps"
-        comparison = compare_lattice(meta, path=path, engine=engines, chw19_run=chw19_runs.get(name))
-        comparison.save_csv(csv_path(fig_name))
-        figs[fig_name] = comparison.figure()
-        figs[f"{fig_name}_paper"] = comparison.figure(title=False, snr=False)
+    for name, run in runs.items():
+        figs |= comparison_figures(
+            compare_lattice(run, engines=lattice_engines(coswg24bpl), reference=references.get(name)),
+            f"chrw25_{name}_ps"
+        )
     return figs
 
 
 if __name__ == "__main__":
-    save_and_show_figs(main())
+    parser = argparse.ArgumentParser(
+        description="Compare the spectra of the lattice simulations to those of the engines."
+    )
+    parser.add_argument("--coswg24bpl", action="store_true", help="include CosWG24bpl")
+    args = parser.parse_args()
+    save_and_show_figs(main(coswg24bpl=args.coswg24bpl))
