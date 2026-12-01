@@ -19,6 +19,7 @@ from ptplot.science.spectrum.gh21dbpl import (
     GH21DBPL_J_VERSION,
     SSM_DATA_PATH,
     GH21dbpl,
+    GH21dbplFit,
     GH21dbplParams,
     JVersion,
     M,
@@ -115,6 +116,25 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     def test_fit_quality(self) -> None:
         r"""The DBPL should fit the SSM well, :gowling_2021:`\ ` fig. 11."""
         assert np.median(cached_dbpl_fit().delta2) < 0.05  # noqa: PLR2004
+
+    @staticmethod
+    def test_fit_cache() -> None:
+        """The fit should be stored in and loaded from the cache file without changes."""
+        with tempfile.TemporaryDirectory() as tmp_dir, np.load(SSM_DATA_PATH) as data:
+            v_walls = data["vw_list"][:2]
+            alpha_ns = data["alpha_list"][:3]
+            spectra = {data_key(v_wall, alpha_n): data[data_key(v_wall, alpha_n)]
+                       for v_wall in v_walls for alpha_n in alpha_ns}
+            data_path = Path(tmp_dir) / "ssm.npz"
+            fit_path = Path(tmp_dir) / "fit.npz"
+            np.savez(data_path, vw_list=v_walls, alpha_list=alpha_ns, zs=data["zs"], **spectra)
+            fit = cached_dbpl_fit(data_path=data_path, fit_path=fit_path)
+            with np.load(fit_path) as cache:
+                loaded = GH21dbplFit(alpha_ns=cache["alpha_ns"], v_walls=cache["v_walls"], values=cache["values"])
+        assert fit.values.shape == (alpha_ns.size, v_walls.size, len(GH21dbplFit.PARAMETERS))
+        np.testing.assert_array_equal(loaded.alpha_ns, fit.alpha_ns)
+        np.testing.assert_array_equal(loaded.v_walls, fit.v_walls)
+        np.testing.assert_array_equal(loaded.values, fit.values)
 
     def test_interpolate_grid_point(self) -> None:
         """The interpolation should reproduce the fit at the grid points."""

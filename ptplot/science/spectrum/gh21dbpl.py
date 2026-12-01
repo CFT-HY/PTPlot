@@ -79,29 +79,68 @@ SSM_FIT_PATH: Path = SSM_DATA_PATH.with_name("gh21dbpl_fit.npz")
 class GH21dbplFit:
     r"""Best-fit DBPL parameters on a grid of $v_{\text{wall}}$ and $\alpha_n$.
 
-    The 2D arrays are indexed as ``[alpha_n, v_wall]``.
+    The data is stored in the format of :py:class:`scipy.interpolate.RegularGridInterpolator`,
+    with the grid :py:attr:`points` $(\ln \alpha_n, v_{\text{wall}})$ and the :py:attr:`values`
+    indexed as ``[alpha_n, v_wall, parameter]``.
+    The parameters are those of :py:attr:`PARAMETERS`.
+    $\hat{\Omega}_p$, $z_b$ and $z_p$ are stored as logarithms, as they are interpolated logarithmically.
+    The 2D arrays of the parameters given by the properties are indexed as ``[alpha_n, v_wall]``.
     """
 
-    #: $v_{\text{wall}}$, wall speeds of the grid
-    v_walls: th.FloatArr1D
+    #: Names of the parameters in the last axis of :py:attr:`values`
+    PARAMETERS: tp.ClassVar[tuple[str, ...]] = ("ln_omega_p_hat", "ln_zb", "ln_zp", "b", "delta2")
+
     #: $\alpha_n$, transition strengths of the grid
     alpha_ns: th.FloatArr1D
-    #: $\hat{\Omega}_p$, peak value of $\hat{\mathcal{P}}_\text{gw}$
-    omega_p_hat: th.FloatArr2D
-    #: $z_b$, $z$ of the lower break
-    zb: th.FloatArr2D
-    #: $z_p$, $z$ of the peak
-    zp: th.FloatArr2D
-    #: $b$, spectral slope between the breaks
-    b: th.FloatArr2D
-    #: $\delta_\mathcal{P}^2$, mean squared relative deviation of the fit, :gowling_2021:`\ ` eq. B.1,
-    #: as in fig. 11 of the JCAP version (v2) of the article, see :py:func:`delta2`
-    delta2: th.FloatArr2D
+    #: $v_{\text{wall}}$, wall speeds of the grid
+    v_walls: th.FloatArr1D
+    #: Values of the parameters of :py:attr:`PARAMETERS` on the grid, indexed as ``[alpha_n, v_wall, parameter]``
+    values: th.FloatArr3D
+
+    def __post_init__(self) -> None:
+        """Validate the shape of :py:attr:`values`."""
+        shape = (self.alpha_ns.size, self.v_walls.size, len(self.PARAMETERS))
+        if self.values.shape != shape:
+            raise ValueError(f"The values should have the shape {shape}, got {self.values.shape}.")
 
     @property
-    def rb(self) -> th.FloatArr2D:
-        r"""$r_b = z_b / z_p$, ratio of the break frequencies."""
-        return self.zb / self.zp
+    def b(self) -> th.FloatArr2D:
+        r"""$b$, spectral slope between the breaks."""
+        return self.values[..., 3]
+
+    @property
+    def delta2(self) -> th.FloatArr2D:
+        r"""$\delta_\mathcal{P}^2$, mean squared relative deviation of the fit.
+
+        This is that of :gowling_2021:`\ ` eq. B.1,
+        as in fig. 11 of the JCAP version (v2) of the article, see :py:func:`delta2`.
+        """
+        return self.values[..., 4]
+
+    @classmethod
+    def from_parameters(
+            cls,
+            alpha_ns: th.FloatArr1D,
+            v_walls: th.FloatArr1D,
+            omega_p_hat: th.FloatArr2D,
+            zb: th.FloatArr2D,
+            zp: th.FloatArr2D,
+            b: th.FloatArr2D,
+            delta2: th.FloatArr2D) -> "GH21dbplFit":
+        r"""Create the fit from 2D arrays of the parameters, indexed as ``[alpha_n, v_wall]``.
+
+        :param alpha_ns: $\alpha_n$, transition strengths of the grid
+        :param v_walls: $v_{\text{wall}}$, wall speeds of the grid
+        :param omega_p_hat: $\hat{\Omega}_p$, peak value of $\hat{\mathcal{P}}_\text{gw}$
+        :param zb: $z_b$, $z$ of the lower break
+        :param zp: $z_p$, $z$ of the peak
+        :param b: $b$, spectral slope between the breaks
+        :param delta2: $\delta_\mathcal{P}^2$, mean squared relative deviation of the fit, see :py:func:`delta2`
+        :return: The fit
+        """
+        values = np.stack((np.log(omega_p_hat), np.log(zb), np.log(zp), b, delta2), axis=-1)
+        return cls(alpha_ns=alpha_ns, v_walls=v_walls, values=values)
+
 
     def in_range(self, v_wall: float, alpha_n: float) -> bool:
         r"""Whether the point is within the grid."""
@@ -132,9 +171,33 @@ class GH21dbplFit:
                 v_wall_clip, alpha_n_clip
             )
         point = (np.log(alpha_n_clip), v_wall_clip)
-        values = np.stack((np.log(self.omega_p_hat), np.log(self.zb), np.log(self.zp), self.b), axis=-1)
-        log_omp, log_zb, log_zp, b = RegularGridInterpolator((np.log(self.alpha_ns), self.v_walls), values)(point)
+        log_omp, log_zb, log_zp, b = RegularGridInterpolator(self.points, self.values[..., :4])(point)
         return float(np.exp(log_omp)), float(np.exp(log_zb)), float(np.exp(log_zp)), float(b)
+
+    @property
+    def omega_p_hat(self) -> th.FloatArr2D:
+        r"""$\hat{\Omega}_p$, peak value of $\hat{\mathcal{P}}_\text{gw}$."""
+        return np.exp(self.values[..., 0])
+
+    @property
+    def points(self) -> tuple[th.FloatArr1D, th.FloatArr1D]:
+        r"""$(\ln \alpha_n, v_{\text{wall}})$, grid points of :py:class:`scipy.interpolate.RegularGridInterpolator`."""
+        return np.log(self.alpha_ns), self.v_walls
+
+    @property
+    def rb(self) -> th.FloatArr2D:
+        r"""$r_b = z_b / z_p$, ratio of the break frequencies."""
+        return np.exp(self.values[..., 1] - self.values[..., 2])
+
+    @property
+    def zb(self) -> th.FloatArr2D:
+        r"""$z_b$, $z$ of the lower break."""
+        return np.exp(self.values[..., 1])
+
+    @property
+    def zp(self) -> th.FloatArr2D:
+        r"""$z_p$, $z$ of the peak."""
+        return np.exp(self.values[..., 2])
 
 
 @enum.unique
@@ -520,7 +583,8 @@ def cached_dbpl_fit(
         fit_path: str | os.PathLike[str] = SSM_FIT_PATH) -> GH21dbplFit:
     r"""DBPL fit to the SSM spectra, see :py:func:`fit_dbpl_to_ssm`.
 
-    The result is cached in memory and in ``fit_path``.
+    The result is cached in memory and in ``fit_path``,
+    where it is stored in the format of :py:class:`GH21dbplFit`, with its fields as the keys.
     The cache file is recreated when the version of PTPlot or PTtools changes.
 
     :param data_path: Path to the SSM spectra in the format of :py:data:`SSM_DATA_PATH`
@@ -634,8 +698,8 @@ def fit_dbpl_to_ssm(
                 )
             delta2_grid[i, j] = delta2(z=z_fit, p_fit=model(z_fit, *params[i, j]), p_ssm=p_points)
 
-    return GH21dbplFit(
-        v_walls=v_walls, alpha_ns=alpha_ns,
+    return GH21dbplFit.from_parameters(
+        alpha_ns=alpha_ns, v_walls=v_walls,
         omega_p_hat=params[..., 0], zb=params[..., 1], zp=params[..., 2], b=params[..., 3],
         delta2=delta2_grid
     )
