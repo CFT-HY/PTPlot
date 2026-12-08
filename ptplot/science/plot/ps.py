@@ -39,7 +39,7 @@ class SpectrumCurve:
 
     #: $f$, frequencies in Hz
     f: th.FloatArr1D
-    #: $h^2 \Omega_\text{gw,0}(f)$, GW power spectrum today multiplied by $h^2$
+    #: $h^2 \mathcal{P}_\text{gw,0}(f)$, GW power spectrum today multiplied by $h^2$
     omgw0_h2: th.FloatArr1D
     #: Label of the curve in the legend, to which the SNR is appended
     label: str
@@ -116,14 +116,14 @@ def power_spectrum_figure(
             ax.plot(
                 noise.f, pow_spec, color=color, linestyle=spectrum.LINESTYLE,
                 # The components are named only when there are multiple components.
-                label=(rf"{label}, $\Omega_\mathrm{{sw}}$" if turb else label) + snr_suffix(snr_value)
+                label=(rf"{label}, $\mathcal{{P}}_\mathrm{{sw}}$" if turb else label) + snr_suffix(snr_value)
             )
             if turb:
                 ax.plot(
                     noise.f, spectrum.power_spectrum_turb(noise.f),
                     color=color if multiple else "b",
                     linestyle=TURB_LINESTYLE if multiple else "-",
-                    label=rf"{label}, $\Omega_\mathrm{{turb}}$"
+                    label=rf"{label}, $\mathcal{{P}}_\mathrm{{turb}}$"
                 )
                 ax.plot(
                     noise.f, spectrum.power_spectrum_full_conservative(noise.f),
@@ -133,7 +133,7 @@ def power_spectrum_figure(
                 )
 
         ax.set_xlabel(r"$f\; \mathrm{(Hz)}$", fontsize=const.DEFAULT_LABEL_FONTSIZE)
-        ax.set_ylabel(r"$h^2 \, \Omega_\mathrm{GW}(f)$", fontsize=const.DEFAULT_LABEL_FONTSIZE)
+        ax.set_ylabel(r"$h^2 \, \mathcal{P}_\mathrm{GW}(f)$", fontsize=const.DEFAULT_LABEL_FONTSIZE)
         ax.set_xlim(1e-5, 0.1)
         ax.set_ylim(*ylim)
         ax.set_yscale("log", nonpositive="clip")
