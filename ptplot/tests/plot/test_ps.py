@@ -102,8 +102,8 @@ class PowerSpectrumFigureTest(TestCase):
         fig = power_spectrum_figure(spectra_list, sw_only=False)
         # Only the BPL has turbulence curves, and therefore only its components are named.
         assert labels(fig) == [
-            rf"{CosWG20bpl.SHORT_NAME}, $\Omega_\mathrm{{sw}}$",
-            rf"{CosWG20bpl.SHORT_NAME}, $\Omega_\mathrm{{turb}}$",
+            rf"{CosWG20bpl.SHORT_NAME}, $\mathcal{{P}}_\mathrm{{sw}}$",
+            rf"{CosWG20bpl.SHORT_NAME}, $\mathcal{{P}}_\mathrm{{turb}}$",
             f"{CosWG20bpl.SHORT_NAME}, total",
         ] + [spectrum.SHORT_NAME for spectrum in spectra_list[1:]]
 
