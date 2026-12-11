@@ -489,9 +489,9 @@ class Command(BaseCommand):
             number=6,
             short_label="B6",
             long_label="$B_6$",
-            T_star=694.0,
-            alpha=90.1,
-            beta_tilde=10**1.97
+            T_star=654.2,
+            alpha=228,
+            beta_tilde=10**1.86
         )
         pb6.save()
 
