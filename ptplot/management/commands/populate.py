@@ -1,4 +1,13 @@
-"""Populate the database with models, scenarios and parameter choices."""
+r"""Populate the database with models, scenarios and parameter choices.
+
+The models are the benchmark sets of Caprini et al. (2019), https://arxiv.org/abs/1910.13125, section 6.
+The source papers may define the parameters differently from PTPlot, which passes ``alpha`` to PTtools as
+$\alpha_{n}$ of the bag model ($\alpha_{\theta} = \frac{4}{3} \Delta\theta / w_{+}$ at $T_n$)
+and ``g_star`` as the energy-density degrees of freedom $g_{e\ast}$ (with $g_{s\ast} = g_{e\ast}$).
+Many source papers use the latent heat, $\alpha_{e} = \Delta e / \rho_{\text{rad}}$, which is larger,
+and the strongly supercooled models normalize $\alpha$ to the radiation of the CFT sector only.
+The docstrings of the methods give the source and the convention of each model.
+"""
 
 from collections import defaultdict
 from collections.abc import Hashable
@@ -27,6 +36,15 @@ class Command(BaseCommand):
 
     @staticmethod
     def composite() -> Model:
+        r"""Composite Higgs model with a dilaton, :caprini_2020:`\ ` section 6.6 and Fig. 12.
+
+        The model is that of Bruggisser et al. (2018), https://arxiv.org/abs/1804.07314,
+        where the points are not tabulated.
+        $\alpha$ is the free-energy difference $\Delta V$ at $T_n$, normalized to the radiation of the CFT sector only,
+        $3 \pi^2 N^2 T_n^4 / 8$ (eq. 7.12 there), and $\tilde{\beta}$ is evaluated at $T_n$.
+        $T_{\ast}$ of the points matches the reheating temperature $T_R$ (eq. 6.2 there), not $T_n$
+        (inferred from the numbers, not stated by the authors).
+        """
         composite = Model(
             name="Composite Higgs models benchmark points",
             slug="composite",
@@ -37,7 +55,7 @@ class Command(BaseCommand):
             notes=cleandoc(r"""
                 Composite Higgs models, which aim at addressing the hierarchy problem,
                 are a natural framework for very supercooled EW phase transitions.
-                The Lagrangian and the parameter regions are given in Section III and Section VI respectively of
+                The Lagrangian and the parameter regions are given in Section 3 and Section 6 respectively of
                 https://arxiv.org/pdf/1804.07314.pdf,
                 Figure 16 of that paper shows typical values of $\alpha$ and $\beta/H$.
                 In this framework, the dynamics of the EW phase transition is governed
@@ -128,6 +146,13 @@ class Command(BaseCommand):
 
     @staticmethod
     def dark_photon_moritz() -> Model:
+        r"""Dark photon in a hidden sector, Breitbach et al. (2019), https://arxiv.org/abs/1811.11175.
+
+        $\alpha$ is the latent heat, $\alpha_{e} = \Delta e / \rho_{\text{rad}}$ at $T_n$ (eq. 14 there),
+        not $\alpha_{\theta}$, with $\rho_{\text{rad}} = \frac{\pi^2}{30} g_{\ast} T_n^4$ and $g_{\ast}$ = ``rel_dof``,
+        the energy-density degrees of freedom of the SM and the hidden sector at $T_n$.
+        ``delta_rho`` of the data file is $\Delta e$.
+        """
         dark_photon_moritz = Model(
             name="Dark photon benchmark points",
             slug="dark_photon_moritz",
@@ -155,6 +180,7 @@ class Command(BaseCommand):
             dtype=np.float64,
             engine="c",
         )
+        # The dimensionful values are in units of v_S^0 = 10^scale GeV = 10^2.3 GeV (arXiv:1811.11175 Fig. 10).
         points["T_nuc"] *= 200  # scale factor
         for row in points.itertuples():
             point = ParameterChoice(
@@ -172,6 +198,13 @@ class Command(BaseCommand):
 
     @staticmethod
     def eft_miki() -> Model:
+        r"""SM with dimension-six and dimension-eight operators, :caprini_2020:`\ ` section 6.4 and Fig. 7.
+
+        The points are not tabulated in Chala et al. (2018), https://arxiv.org/abs/1802.02168.
+        $\alpha$ is the latent heat at $T_n$ over $35 T_n^4$ (section 2.3 there), probably $\Delta e$.
+        The points of each scenario have their own $T_n$ (e.g. about 75-130 GeV in scenario B),
+        but only $f/\sqrt{c}$ is given, so $T_{\ast}$ is the nominal value of the scenario.
+        """
         eft_miki = Model(
             name="EFT benchmark points",
             slug="eft_miki",
@@ -184,8 +217,8 @@ class Command(BaseCommand):
                 $$\Delta V = \frac{c_6}{f^2}|H|^6 + \frac{c_8}{f^4}|H|^8.$$
                 The effective scale $f/\sqrt{c}$ below is defined by
                 $c/f^2 \equiv \frac{c_6}{f^2} + \frac{3}{2} v^2 \frac{c_8}{f^4}$.
-                The nucleation temperature and other parameters relevant for the ravitational wave spectrum
-                have very little dependence on $c_6$ and $c_8$ independently (see https://arxiv.org/abs/1802.02168);
+                The nucleation temperature and other parameters relevant for the gravitational wave spectrum
+                have little dependence on $c_6$ and $c_8$ independently (see https://arxiv.org/abs/1802.02168);
                 and they have been computed using a modified version of CosmoTransitions
                 (see https://arxiv.org/abs/1109.4189).
                 """),
@@ -260,6 +293,14 @@ class Command(BaseCommand):
 
     @staticmethod
     def gauged_lepton_madge() -> Model:
+        r"""Gauged lepton number, Madge & Schwaller (2019), https://arxiv.org/abs/1809.09110.
+
+        The points are the grid of Figs. 20-21 there;
+        Table 4 there has a smaller $\alpha$ (by 8-23 %) for the same points.
+        $\alpha$ is the latent heat, $\alpha_{e} = \Delta e / \rho_{\text{rad}}$ at $T_n$ (eq. 6.2 there).
+        $g_{\ast} = 130$ is not stated in the paper.
+        Line 168 of the data file has the masses of scenario B but the label ``D_500_2200`` (should be ``B_500_2200``).
+        """
         gauged_lepton_madge = Model(
             name="Gauged Lepton Number Model benchmark points",
             slug="gauged_lepton_madge",
@@ -363,6 +404,14 @@ class Command(BaseCommand):
 
     @staticmethod
     def randall_sundrum() -> Model:
+        r"""Holographic phase transition in Randall-Sundrum models, Megías et al. (2018).
+
+        The points are Table 2 of https://arxiv.org/abs/1806.04877 (:caprini_2020:`\ ` section 6.5 says Table 1).
+
+        $T_{\ast}$ is the reheating temperature $T_R$.
+        $\alpha$ is the vacuum energy over the radiation of the CFT sector at $T_n$ (eq. 9.6 there),
+        and $\tilde{\beta}$ is evaluated at $T_n$.
+        """
         rs_model = Model(
             name="Randall-Sundrum model benchmark points",
             slug="randall-sundrum",
@@ -549,6 +598,11 @@ class Command(BaseCommand):
 
     @staticmethod
     def singlet_jonathan() -> Model:
+        r"""General real singlet scalar, :caprini_2020:`\ ` section 6.1 and Fig. 4 (left).
+
+        The points were computed for that paper with the conventions of Chen et al. (2017), https://arxiv.org/abs/1704.05844.
+        $T_{\ast}$ is defined by $S_3/T_{\ast} = 100$. The definition of $\alpha$ is not stated.
+        """
         singlet_jonathan = Model(
             name="Singlet scalar benchmark points",
             slug="singlet_jonathan",
@@ -631,6 +685,11 @@ class Command(BaseCommand):
 
     @staticmethod
     def singlet_jonathan_z2() -> Model:
+        r"""$Z_2$-symmetric singlet scalar, :caprini_2020:`\ ` section 6.1 and Fig. 4 (right).
+
+        The notes are the same as those of :py:meth:`singlet_miki`.
+        $T_{\ast}$ is defined by $S_3/T_{\ast} = 100$. The definition of $\alpha$ is not stated.
+        """
         singlet_jonathan_z2 = Model(
             name="$Z_2$-symmetric singlet scalar benchmark points",
             slug="singlet_jonathan_z2",
@@ -679,6 +738,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def singlet_miki() -> Model:
+        r"""$Z_2$-symmetric singlet scalar points of M. Chala (not used).
+
+        The origin of these points is unknown; they are not in https://arxiv.org/abs/1802.02168.
+        """
         singlet_miki = Model(
             name="$Z_2$-symmetric singlet scalar benchmark points",
             slug="singlet_miki",
@@ -727,6 +790,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def singlet_portal() -> Model:
+        r"""Higgs portal singlet, :caprini_2016:`\ ` Table 3 (not used).
+
+        $\alpha = \rho_{\text{vac}} / \rho_{\text{rad}}$ (eq. 4 there).
+        """
         singlet_portal = Model(
             name="Singlet (Higgs Portal) benchmark points",
             slug="singlet_portal",
@@ -795,6 +862,10 @@ class Command(BaseCommand):
 
     @staticmethod
     def singlet_scalars_moritz() -> Model:
+        r"""Two real singlet scalars in a hidden sector, Breitbach et al. (2019), https://arxiv.org/abs/1811.11175.
+
+        $\alpha$ is the latent heat, as in :py:meth:`dark_photon_moritz`.
+        """
         singlet_scalars = Model(
             name="Scalar dark sector benchmark points",
             slug="singlet_scalars_moritz",
@@ -822,6 +893,7 @@ class Command(BaseCommand):
             dtype=np.float64,
             engine="c",
         )
+        # The dimensionful values are in units of v_S^0 = 10^scale GeV = 10^2.3 GeV (arXiv:1811.11175 Fig. 10).
         points["T_nuc"] *= 200  # scale factor
         for row in points.itertuples():
             point = ParameterChoice(
@@ -839,6 +911,19 @@ class Command(BaseCommand):
 
     @staticmethod
     def susy() -> None:
+        r"""Supersymmetric embeddings, :caprini_2020:`\ ` section 6.3 and Table 2.
+
+        $g_{\ast} = 108.75$ is from ``susy_points.txt``, not from the source papers. The definitions of $\alpha$ differ:
+
+        - SUSY$_1$: "vacuum energy / thermal energy", https://arxiv.org/abs/1512.06357 Table 3.
+        - SUSY$_2$: latent heat $\Delta e$, https://arxiv.org/abs/1704.02488 eqs. 22-23.
+          The values are not printed there,
+          and $v_{\text{w}}$ is the bag-model Chapman-Jouguet speed $v_{\text{CJ}}(\alpha)$.
+        - SUSY$_3$: trace anomaly, i.e. $\alpha_{\theta}$, https://arxiv.org/abs/1712.00087 eq. 5 and Table 1.
+          $v_{\text{w}} = 0.1$ and 0.5 are assumed.
+        - SUSY$_4$: latent heat $\Delta e$ with $g_{\ast} = 115.75$,
+          https://arxiv.org/abs/1602.01351 eqs. 5.2-5.4 and Figs. 6-8. $v_{\text{w}}$ there is 0.835.
+        """
         susy = Model(
             name="Some SUSY embeddings",
             slug="susy",
@@ -867,7 +952,7 @@ class Command(BaseCommand):
             number=1,
             name="SUSY$_1$",
             T_star=100,
-            description="(this scenario has 2 benchmark points)"
+            description="(this scenario has 4 benchmark points)"
         )
         scenario1.save()
 
@@ -1020,7 +1105,7 @@ class Command(BaseCommand):
             number=4,
             name="SUSY$_4$",
             T_star=100,
-            description="(this scenario has 1 benchmark points)"
+            description="(this scenario has 1 benchmark point)"
         )
         scenario4.save()
 
@@ -1040,6 +1125,14 @@ class Command(BaseCommand):
 
     @staticmethod
     def twohdm_josemi() -> None:
+        r"""Two-Higgs-doublet model, :caprini_2020:`\ ` section 6.2 and Fig. 5.
+
+        The points are not tabulated in https://arxiv.org/abs/1611.05874 or https://arxiv.org/abs/1705.09186.
+        $\alpha_{n} = \rho_{\text{vac}} / \rho_{\text{rad}}$ at $T_n$ (https://arxiv.org/abs/1611.05874 eq. 3.5),
+        with $\rho_{\text{vac}}$ not defined there.
+        $v_{\text{w}} = 0.7$ is the choice of :caprini_2020:`\ `;
+        https://arxiv.org/abs/1611.05874 estimates subsonic walls.
+        """
         twohdm_josemi = Model(
             name="2HDM benchmark points",
             slug="twohdm_josemi",
