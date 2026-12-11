@@ -101,9 +101,9 @@ class ExportTest(unittest.TestCase):
                     assert importer.n_spectra_f == 0
                     assert importer.class_name(table) == f"{engine.spectrum.__module__}.{engine.spectrum.__qualname__}"
                     np.testing.assert_array_equal(importer.read(table, "f"), grid.noise.f)
-                    params = importer.read_scalars(table, ("alpha", "beta_tilde", "snr"))
+                    params = importer.read_scalars(table, ("alpha_n", "beta_tilde", "snr"))
                 # The analytic engines are computed point by point in the [y, x] order of the grid.
-                np.testing.assert_allclose(params["alpha"], np.tile(grid.x, grid.y.size), rtol=1e-12)
+                np.testing.assert_allclose(params["alpha_n"], np.tile(grid.x, grid.y.size), rtol=1e-12)
                 np.testing.assert_allclose(params["beta_tilde"], np.repeat(grid.y, grid.x.size), rtol=1e-12)
                 np.testing.assert_allclose(params["snr"], grid.snr.ravel(), rtol=1e-12)
 

@@ -58,7 +58,7 @@ class SNRGridAlphaBeta(SNRGrid):
         :param T_star: Temperature $T_*$ at which the GWs were produced
         :param g_star: Degrees of freedom $g_*$
         :param v_wall: Wall velocity $v_\text{wall}$
-        :param alpha_points: Phase transition strengths $\alpha$[scenario, point] to be drawn on the grid
+        :param alpha_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
         :param beta_tilde_points: Inverse phase transition durations
             $\frac{\beta}{H}$[scenario, point] to be drawn on the grid
         :param v_wall_points: Wall velocities $v_\text{wall}$[scenario, point] of the points
@@ -128,7 +128,7 @@ class SNRGridAlphaBeta(SNRGrid):
 
     @property
     def alpha_points(self) -> th.FloatOrArrOrList1D2D | None:
-        r"""$\alpha$ values of the points to be drawn on the grid."""
+        r"""$\alpha_n$ values of the points to be drawn on the grid."""
         return self.x_points
 
     @property
@@ -137,5 +137,5 @@ class SNRGridAlphaBeta(SNRGrid):
         return self.y_points
 
     def point_coords(self, point: PointBase) -> tuple[float, float]:
-        r"""Get the $\alpha$ and $\beta/H$ of a point, see :py:meth:`SNRGrid.point_coords`."""
-        return point.alpha_value, point.beta_tilde_value
+        r"""Get the $\alpha_n$ and $\beta/H$ of a point, see :py:meth:`SNRGrid.point_coords`."""
+        return point.alpha_n_value, point.beta_tilde_value

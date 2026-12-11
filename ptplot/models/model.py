@@ -90,9 +90,9 @@ class Model(models.Model):
         # Added by Count("points") when the object is fetched with the annotation.
         n_points: int
         # Added by stats_annotations() when the object is fetched with the annotations.
-        points__alpha__min: float | None
-        points__alpha__max: float | None
-        points__alpha__avg: float | None
+        points__alpha_n__min: float | None
+        points__alpha_n__max: float | None
+        points__alpha_n__avg: float | None
         points__beta_tilde__min: float | None
         points__beta_tilde__max: float | None
         points__beta_tilde__avg: float | None
@@ -122,7 +122,7 @@ class Model(models.Model):
 
     @classmethod
     def stats_annotations(cls) -> "dict[str, BaseExpression]":
-        """Annotations for the statistics of the points and scenarios of each model, e.g. ``points__alpha__min``.
+        """Annotations for the statistics of the points and scenarios of each model, e.g. ``points__alpha_n__min``.
 
         See :py:func:`ptplot.methods.stats.related_stats_annotations`.
         """
@@ -166,7 +166,7 @@ class Model(models.Model):
         The model must have been fetched with the annotations of :py:meth:`stats_annotations`.
         """
         return "$" + r", \ ".join([
-            self.annotated_label(r"\alpha_n", self.points__alpha__min, self.points__alpha__max),
+            self.annotated_label(r"\alpha_n", self.points__alpha_n__min, self.points__alpha_n__max),
             self.annotated_label(r"\beta/H_*", self.points__beta_tilde__min, self.points__beta_tilde__max),
             self.annotated_label(
                 r"v_\text{wall}",
@@ -186,16 +186,16 @@ class Model(models.Model):
             self.annotated_label("g_*", self.points__g_star__min, self.points__g_star__max, default=self.g_star)
         ]) + "$"
 
-    def closest_point(self, alpha: float) -> "ParameterChoice":
-        r"""Find the point of this model whose $\alpha$ is closest to the given value.
+    def closest_point(self, alpha_n: float) -> "ParameterChoice":
+        r"""Find the point of this model whose $\alpha_n$ is closest to the given value.
 
         If several points are equally close, the one with the smallest number is returned.
 
-        :param alpha: $\alpha$, phase transition strength
+        :param alpha_n: $\alpha_n$, phase transition strength
         :return: The closest point
         :raises ValueError: If the model has no points
         """
-        point = self.points.annotate(alpha_diff=Abs(F("alpha") - alpha)).order_by("alpha_diff", "number").first()
+        point = self.points.annotate(alpha_diff=Abs(F("alpha_n") - alpha_n)).order_by("alpha_diff", "number").first()
         if point is None:
             raise ValueError(f"The model {self.name} has no points.")
         return point
@@ -205,7 +205,7 @@ class Model(models.Model):
 
         The point has the $\alpha_n$ and $v_\text{wall}$ of the simulation.
         As the simulations have no $\beta/H_*$, the point has that of the point of this model
-        whose $\alpha$ is closest to the $\alpha_n$ of the simulation, see :py:meth:`closest_point`.
+        whose $\alpha_n$ is closest to the $\alpha_n$ of the simulation, see :py:meth:`closest_point`.
 
         :param run: Parameters of the lattice run
         :return: The point
@@ -239,13 +239,13 @@ class Model(models.Model):
         """Get the data of the points of this model as arrays of each field."""
         data = self.point_data()
         v_wall = data["v_wall"].to_numpy(dtype=np.float64)
-        alpha = data["alpha_n"].to_numpy(dtype=np.float64)
+        alpha_n = data["alpha_n"].to_numpy(dtype=np.float64)
         beta_tilde = data["beta_tilde"].to_numpy(dtype=np.float64)
         T_star = data["T_star"].to_numpy(dtype=np.float64)
         g_star = data["g_star"].to_numpy(dtype=np.float64)
         labels = data["label"].to_list()
         titles = self.name
-        return v_wall, alpha, beta_tilde, T_star, g_star, labels, titles
+        return v_wall, alpha_n, beta_tilde, T_star, g_star, labels, titles
 
     def point_data_by_field_and_scenario(self) -> tuple[
                 th.FloatArr1DOrListOfArr1D,
@@ -260,7 +260,7 @@ class Model(models.Model):
             return self.point_data_by_field()
         scenarios = self.scenarios.prefetch_related("points").all()
         v_wall = []
-        alpha = []
+        alpha_n = []
         beta_tilde = []
         T_star = []
         g_star = []
@@ -270,14 +270,14 @@ class Model(models.Model):
         for scenario in scenarios:
             data = scenario.point_data()
             v_wall.append(data["v_wall"].to_numpy(dtype=np.float64))
-            alpha.append(data["alpha_n"].to_numpy(dtype=np.float64))
+            alpha_n.append(data["alpha_n"].to_numpy(dtype=np.float64))
             beta_tilde.append(data["beta_tilde"].to_numpy(dtype=np.float64))
             T_star.append(data["T_star"].to_numpy(dtype=np.float64))
             g_star.append(data["g_star"].to_numpy(dtype=np.float64))
             labels.append(data["label"].to_list())
             titles.append(scenario.name)
 
-        return v_wall, alpha, beta_tilde, T_star, g_star, labels, titles
+        return v_wall, alpha_n, beta_tilde, T_star, g_star, labels, titles
 
     def point_index(self, point: "ParameterChoice") -> int:
         """Get the index of a point of this model in the arrays of :py:meth:`point_data_by_field`.

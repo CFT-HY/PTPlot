@@ -84,12 +84,12 @@ def snr_column_ssm(
     $\bar{U}_f$ within it, see :py:meth:`pttools.models.model.Model.alpha_n_from_ubarf`.
     The errors are logged.
 
-    :param x: $\alpha$ or $\bar{U}_f$, a scalar
+    :param x: $\alpha_n$ or $\bar{U}_f$, a scalar
     :param y: $\tilde{\beta}$ or $r_*$ values of the column
     :param v_wall: $v_\text{wall}$, wall velocity
     :param T_star: $T_*$, temperature at which the GWs were produced
     :param g_star: $g_*$, degrees of freedom
-    :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha$ and $\tilde{\beta}$
+    :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha_n$ and $\tilde{\beta}$
     :param adiabatic_index: $\Gamma$, mean adiabatic index
     :param model: Equation of state model of PTtools
     :param noise: Which noise curve to use
@@ -129,7 +129,7 @@ def snr_column_ssm(
     )
     try:
         alpha_n, _ubarf = PowerSpectrumSSM.validate_alpha_ubarf_static(
-            alpha=None if ubarf_rstar else x_value,
+            alpha_n=None if ubarf_rstar else x_value,
             ubarf=x_value if ubarf_rstar else None,
             v_wall=v_wall,
             adiabatic_index=adiabatic_index,
@@ -155,7 +155,7 @@ def snr_column_ssm(
 
     def create_spectrum(y_i: float, precomputed: Spectrum | None) -> PowerSpectrumSSM:
         return PowerSpectrumSSM(
-            alpha=None if ubarf_rstar else x_value,
+            alpha_n=None if ubarf_rstar else x_value,
             ubarf=x_value if ubarf_rstar else None,
             beta_tilde=None if ubarf_rstar else y_i,
             r_star=y_i if ubarf_rstar else None,

@@ -29,7 +29,7 @@ def spectra() -> list[PowerSpectrum]:
     """Create one power spectrum of each engine that is tested."""
     return [
         spectrum_class.cached(
-            v_wall=const.DEFAULT_V_WALL, alpha=const.DEFAULT_ALPHA, beta_tilde=const.DEFAULT_BETA_TILDE
+            v_wall=const.DEFAULT_V_WALL, alpha_n=const.DEFAULT_ALPHA_N, beta_tilde=const.DEFAULT_BETA_TILDE
         )
         for spectrum_class in SPECTRUM_CLASSES
     ]

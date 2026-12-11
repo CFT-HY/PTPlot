@@ -17,18 +17,18 @@ __all__ = ["Point", "PointBase"]
 
 
 class PointBase:
-    r"""Base class of the points, which have $\alpha$, $\tilde{\beta}$ and $v_\text{wall}$.
+    r"""Base class of the points, which have $\alpha_n$, $\tilde{\beta}$ and $v_\text{wall}$.
 
     This is a plain class instead of an abstract base class,
     as the metaclass of the Django models conflicts with :py:class:`abc.ABCMeta`.
-    The subclasses have to provide :py:attr:`alpha_value`, :py:attr:`beta_tilde_value` and :py:attr:`v_wall_value`.
+    The subclasses have to provide :py:attr:`alpha_n_value`, :py:attr:`beta_tilde_value` and :py:attr:`v_wall_value`.
     """
 
     __slots__ = ()
 
     @property
-    def alpha_value(self) -> float:
-        r"""$\alpha$, phase transition strength."""
+    def alpha_n_value(self) -> float:
+        r"""$\alpha_n$, phase transition strength."""
         raise NotImplementedError
 
     @property
@@ -71,7 +71,7 @@ class PointBase:
         :param adiabatic_index: $\Gamma$, mean adiabatic index
         """
         return float(ubarf_approx(
-            v_wall=self.v_wall_value, alpha_n=self.alpha_value, model=model, cs=cs, adiabatic_index=adiabatic_index
+            v_wall=self.v_wall_value, alpha_n=self.alpha_n_value, model=model, cs=cs, adiabatic_index=adiabatic_index
         ))
 
 
@@ -79,7 +79,7 @@ class PointBase:
 class Point(PointBase):
     r"""A point that is not stored in the database, e.g. the parameters of a lattice simulation."""
 
-    #: $\alpha$, phase transition strength
+    #: $\alpha_n$, phase transition strength
     alpha: float
     #: $\tilde{\beta} = \beta/H_*$, inverse phase transition duration
     beta_tilde: float
@@ -87,8 +87,8 @@ class Point(PointBase):
     v_wall: float
 
     @property
-    def alpha_value(self) -> float:
-        r"""$\alpha$, phase transition strength."""
+    def alpha_n_value(self) -> float:
+        r"""$\alpha_n$, phase transition strength."""
         return self.alpha
 
     @property

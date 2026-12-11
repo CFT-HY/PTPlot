@@ -136,11 +136,11 @@ class PTPlotForm(NoiseFormMixin, NucleationFormMixin):
     def clean(self) -> dict[str, tp.Any]:
         r"""Validate that the equation of state model of the SSM can be created with the sound speeds.
 
-        Also validate that $\alpha$ is within the valid range of the model.
+        Also validate that $\alpha_n$ is within the valid range of the model.
 
         :return: Cleaned data
         :raises ValidationError: If the engine is the SSM and the model cannot be created with the sound speeds,
-            or $\alpha$ is outside the valid range of the model
+            or $\alpha_n$ is outside the valid range of the model
         """
         cleaned_data = tp.cast(dict[str, tp.Any], super().clean())
         self._model = BAG

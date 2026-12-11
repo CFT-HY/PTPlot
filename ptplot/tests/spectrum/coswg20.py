@@ -21,7 +21,7 @@ class PowerSpectrumBaseCase2020[S: CosWG20](PowerSpectrumBaseCase[S], abc.ABC):
         factor = 1.5
         spectrum = self.SPECTRUM_CLASS.cached(
             T_star=self.T_STAR, g_star=self.G_STAR,
-            v_wall=self.V_WALL, alpha=self.ALPHA, beta_tilde=self.BETA_TILDE,
+            v_wall=self.V_WALL, alpha_n=self.ALPHA, beta_tilde=self.BETA_TILDE,
             f_star0_factor=factor
         )
         assert spectrum.f_peak() == pytest.approx(factor * self.spectrum.f_peak(), rel=1e-14)

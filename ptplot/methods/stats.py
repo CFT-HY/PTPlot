@@ -150,7 +150,7 @@ def count_name(prefix: str) -> str:
 
 
 def annotation_name(prefix: str, field: str, aggregation: str) -> str:
-    """Get the name of the annotation for an aggregation of a field, e.g. ``points__alpha__min``."""
+    """Get the name of the annotation for an aggregation of a field, e.g. ``points__alpha_n__min``."""
     return f"{prefix}__{field}__{aggregation}"
 
 
@@ -188,7 +188,7 @@ def window_stats_annotations(
 def related_stats_annotations(model: "type[Model]", relation: str) -> "dict[str, BaseExpression]":
     """Get the annotations for the statistics of the related objects.
 
-    The names of the annotations are prefixed with the name of the relation, e.g. ``points__alpha__min``.
+    The names of the annotations are prefixed with the name of the relation, e.g. ``points__alpha_n__min``.
 
     :param model: Model to be annotated
     :param relation: Name of the reverse relation of a foreign key, e.g. ``points``.

@@ -34,7 +34,7 @@ class SNRTest(TestCase):
         SNRFigureAlphaBeta(
             grid=SNRGridAlphaBeta(
                 T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
-                alpha_points=const.DEFAULT_ALPHA, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+                alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
                 v_wall_points=const.DEFAULT_V_WALL
             )
         ).matplotlib()
@@ -45,7 +45,7 @@ class SNRTest(TestCase):
         axes = GridAxes(size=4, alpha_n_min=0.05, beta_tilde_max=1000., ubarf_max=0.5, r_star_min=1e-3)
         kwargs = {
             "T_star": const.DEFAULT_T_STAR, "g_star": const.DEFAULT_G_STAR, "v_wall": const.DEFAULT_V_WALL,
-            "alpha_points": const.DEFAULT_ALPHA, "beta_tilde_points": const.DEFAULT_BETA_TILDE,
+            "alpha_points": const.DEFAULT_ALPHA_N, "beta_tilde_points": const.DEFAULT_BETA_TILDE,
             "axes": axes, "log_progress_percentage": None
         }
         grid = SNRGridAlphaBeta(**kwargs)
@@ -96,7 +96,7 @@ class SNRTest(TestCase):
         np.testing.assert_array_equal(snr_bag, SNRGridAlphaBeta(model=BAG, **kwargs).snr)
         spectrum = power_spectrum(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=0.5,
-            alpha=alpha_n[2], beta_tilde=beta_tilde[0], engine=Engine.SSM, model=model, cache=True
+            alpha_n=alpha_n[2], beta_tilde=beta_tilde[0], engine=Engine.SSM, model=model, cache=True
         )
         omgw0_h2, snr_spectrum = spectrum.power_spectrum(noise_curve().f)
         assert snr[0, 2] == pytest.approx(snr_spectrum, rel=0.01)
@@ -112,10 +112,10 @@ class SNRTest(TestCase):
         np.testing.assert_allclose(grid.spectra[0, 2][significant], omgw0_h2[significant], rtol=SPECTRUM_RTOL_SSM)
         # The parameters of the spectra are those of the spectrum created for the same point.
         assert list(grid.spectrum_params) == [
-            "alpha", "beta_tilde", "ubarf", "r_star", "ubarf_bubble", "ubarf_spectrum"
+            "alpha_n", "beta_tilde", "ubarf", "r_star", "ubarf_bubble", "ubarf_spectrum"
         ]
         assert isinstance(spectrum, PowerSpectrumSSM)
-        for name in ("alpha", "beta_tilde", "ubarf", "r_star"):
+        for name in ("alpha_n", "beta_tilde", "ubarf", "r_star"):
             assert grid.spectrum_params[name][0, 2] == pytest.approx(getattr(spectrum, name), rel=1e-12)
         assert grid.spectrum_params["ubarf_bubble"][0, 2] == pytest.approx(spectrum.bubble.ubarf, rel=1e-12)
         assert spectrum.spectrum is not None
@@ -174,13 +174,13 @@ class SNRTest(TestCase):
                         engine=engine,
                         **(
                             {"ubarf": grid.x[i_x], "r_star": grid.y[i_y]} if ubarf_rstar
-                            else {"alpha": grid.x[i_x], "beta_tilde": grid.y[i_y]}
+                            else {"alpha_n": grid.x[i_x], "beta_tilde": grid.y[i_y]}
                         )
                     )
                     omgw0_h2, snr = spectrum.power_spectrum(noise.f, noise=noise)
                     np.testing.assert_array_equal(grid.spectra[i_y, i_x], omgw0_h2)
                     assert grid.snr[i_y, i_x] == snr
-                    assert list(grid.spectrum_params) == ["alpha", "beta_tilde", "ubarf", "r_star"]
+                    assert list(grid.spectrum_params) == ["alpha_n", "beta_tilde", "ubarf", "r_star"]
                     for name, values in grid.spectrum_params.items():
                         assert values[i_y, i_x] == getattr(spectrum, name)
 
@@ -197,8 +197,8 @@ class SNRTest(TestCase):
     def test_snr_alpha_beta_legacy_deflagration(cls) -> None:
         r"""For $v_{\text{wall}} < c_s$ the legacy option should correspond to a larger $r_*$.
 
-        The BPL2020 SNR at $(\alpha, \beta/H_*)$ with the legacy option equals
-        that at $(\alpha, \beta/H_* \cdot v_{\text{wall}} / c_s)$ without it.
+        The BPL2020 SNR at $(\alpha_n, \beta/H_*)$ with the legacy option equals
+        that at $(\alpha_n, \beta/H_* \cdot v_{\text{wall}} / c_s)$ without it.
         """
         v_wall = 0.3
         alpha_n = np.logspace(-2, 0, 5)
@@ -222,7 +222,7 @@ class SNRTest(TestCase):
         SNRFigureUbarfRStar(
             grid=SNRGridUbarfRStar(
                 T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
-                alpha_points=const.DEFAULT_ALPHA, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+                alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
                 v_wall_points=const.DEFAULT_V_WALL
             )
         ).matplotlib()
@@ -233,7 +233,7 @@ class SNRTest(TestCase):
         return SNRGridAlphaBeta(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
             alpha_n=np.array([0.1, 1.]), beta_tilde=np.array([100., 1000.]),
-            alpha_points=const.DEFAULT_ALPHA, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+            alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
             v_wall_points=const.DEFAULT_V_WALL,
             name=name
         )
@@ -324,7 +324,7 @@ class SNRTest(TestCase):
         grid2 = SNRGridAlphaBeta(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
             alpha_n=np.array([0.1, 2.]), beta_tilde=np.array([100., 1000.]),
-            alpha_points=const.DEFAULT_ALPHA, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+            alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
             v_wall_points=const.DEFAULT_V_WALL
         )
         with pytest.raises(ValueError, match="same ranges"):

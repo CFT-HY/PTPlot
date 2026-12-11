@@ -38,16 +38,16 @@ class StatsTest(TestCase):
                 (3, 0.6, 30, 80, cls.scenario),
                 (4, 1.0, 1000, None, None)):
             ParameterChoice.objects.create(
-                model=cls.model1, number=number, alpha=alpha, beta_tilde=beta_tilde, T_star=T_star, scenario=scenario
+                model=cls.model1, number=number, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star, scenario=scenario
             )
-        ParameterChoice.objects.create(model=cls.model2, number=1, alpha=0.5, beta_tilde=50, v_wall=0.7)
+        ParameterChoice.objects.create(model=cls.model2, number=1, alpha_n=0.5, beta_tilde=50, v_wall=0.7)
 
     def test_window_stats(self) -> None:
         """The statistics over all points should be computed in the same query that fetches the points."""
         with self.assertNumQueries(1):
             points = list(ParameterChoice.objects.annotate(**ParameterChoice.all_stats_annotations()))
         stats = by_field(window_stats(ParameterChoice, points))
-        alpha = stats["alpha"]
+        alpha = stats["alpha_n"]
         assert (alpha.n, alpha.n_set) == (5, 5)
         assert not alpha.nullable
         assert (alpha.minimum, alpha.maximum, alpha.mean, alpha.median) == pytest.approx((0.1, 1.0, 0.48, 0.5))
@@ -107,9 +107,9 @@ class StatsTest(TestCase):
             "scenarios__points"
         ).get(id=self.model1.id)
         scenario1, scenario2 = model.scenarios.all()
-        alpha1 = by_field(related_stats(scenario1, "points"))["alpha"]
+        alpha1 = by_field(related_stats(scenario1, "points"))["alpha_n"]
         assert (alpha1.n, alpha1.median) == (3, pytest.approx(0.2))
-        alpha2 = by_field(related_stats(scenario2, "points"))["alpha"]
+        alpha2 = by_field(related_stats(scenario2, "points"))["alpha_n"]
         assert (alpha2.n, alpha2.median) == (0, None)
 
     @staticmethod
@@ -125,8 +125,8 @@ class StatsTest(TestCase):
     def test_latex_names() -> None:
         """The statistics should have the names of the fields with LaTeX symbols."""
         stats = by_field(window_stats(ParameterChoice, []))
-        assert stats["alpha"].name == const.ALPHA_NAME
-        assert stats["alpha"].name_latex == const.ALPHA_NAME_LATEX
+        assert stats["alpha_n"].name == const.ALPHA_N_NAME
+        assert stats["alpha_n"].name_latex == const.ALPHA_N_NAME_LATEX
 
     @staticmethod
     def test_format_value() -> None:

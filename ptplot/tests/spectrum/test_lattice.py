@@ -137,7 +137,7 @@ def test_base_class(name: str) -> None:
     s = spectrum(name)
     assert isinstance(s, PowerSpectrum)
     run = runs()[name]
-    assert (s.v_wall, s.alpha, s.r_star) == pytest.approx((run.v_wall, run.alpha_n, R_STAR))
+    assert (s.v_wall, s.alpha_n, s.r_star) == pytest.approx((run.v_wall, run.alpha_n, R_STAR))
     assert s.adiabatic_index == pytest.approx(s.bubble.mean_adiabatic_index)
     assert s.beta_tilde > 0
     assert s.ubarf > 0

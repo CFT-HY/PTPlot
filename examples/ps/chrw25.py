@@ -110,7 +110,7 @@ def compare_lattice(
     logger.info("%s: Omega_gw^inf / Omega_gw(t) = %s", run.name, spectrum.asymptote_ratio)
     spectra = [
         power_spectrum(
-            v_wall=run.v_wall, alpha=run.alpha_n, r_star=r_star,
+            v_wall=run.v_wall, alpha_n=run.alpha_n, r_star=r_star,
             T_star=T_star, g_star=g_star,
             # Passing the adiabatic index to the other engines would give them
             # additional information they wouldn't have by themselves.

@@ -71,13 +71,13 @@ class SNRGridUbarfRStar(SNRGrid):
             ssm_settings: SSMSettings | None = None):
         r"""Calculate SNR for a grid of $(\bar{U}_f, r_*)$ points.
 
-        The points are converted from $(\alpha, \beta/H)$ to $(\bar{U}_f, r_*)$,
+        The points are converted from $(\alpha_n, \beta/H)$ to $(\bar{U}_f, r_*)$,
         and the grid ranges are deduced from them, unless the ranges are given explicitly.
 
         :param v_wall: Wall velocity $v_\text{wall}$
         :param T_star: Temperature $T_*$ at which the GWs were produced
         :param g_star: Degrees of freedom $g_*$
-        :param alpha_points: Phase transition strengths $\alpha$[scenario, point] to be drawn on the grid
+        :param alpha_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
         :param beta_tilde_points: Inverse phase transition durations
             $\frac{\beta}{H}$[scenario, point] to be drawn on the grid
         :param v_wall_points: Wall velocities $v_\text{wall}$[scenario, point] of the points
@@ -117,7 +117,7 @@ class SNRGridUbarfRStar(SNRGrid):
         if alpha_points is not None and beta_tilde_points is not None:
             self.v_wall_points, ubarf_points, r_star_points, labels_points = ubarf_rstar_from_alpha_beta(
                 v_wall=v_wall if v_wall_points is None else v_wall_points,
-                alpha=alpha_points,
+                alpha_n=alpha_points,
                 beta_tilde=beta_tilde_points,
                 labels=labels_points,
                 model=model,

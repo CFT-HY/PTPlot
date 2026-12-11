@@ -40,7 +40,7 @@ class PowerSpectrumBaseCase[S: PowerSpectrum](ABC):
         super().setUpClass()  # pyrefly: ignore[missing-attribute]
         cls.spectrum = cls.SPECTRUM_CLASS.cached(
             T_star=cls.T_STAR, g_star=cls.G_STAR,
-            v_wall=cls.V_WALL, alpha=cls.ALPHA, beta_tilde=cls.BETA_TILDE
+            v_wall=cls.V_WALL, alpha_n=cls.ALPHA, beta_tilde=cls.BETA_TILDE
         )
 
     @staticmethod
@@ -95,7 +95,7 @@ class PowerSpectrumBaseCase[S: PowerSpectrum](ABC):
         # A cached spectrum may already have been computed.
         spectrum = self.SPECTRUM_CLASS(
             T_star=self.T_STAR, g_star=self.G_STAR,
-            v_wall=self.V_WALL, alpha=self.ALPHA, beta_tilde=self.BETA_TILDE
+            v_wall=self.V_WALL, alpha_n=self.ALPHA, beta_tilde=self.BETA_TILDE
         )
         assert spectrum.record(Extractor()) is None
         spectrum.power_spectrum(f=noise_curve().f)
@@ -129,6 +129,6 @@ class PowerSpectrumBaseCase[S: PowerSpectrum](ABC):
         with pytest.raises(ValueError, match="f_star0_factor"):
             self.SPECTRUM_CLASS(
                 T_star=self.T_STAR, g_star=self.G_STAR,
-                v_wall=self.V_WALL, alpha=self.ALPHA, beta_tilde=self.BETA_TILDE,
+                v_wall=self.V_WALL, alpha_n=self.ALPHA, beta_tilde=self.BETA_TILDE,
                 f_star0_factor=2.
             )

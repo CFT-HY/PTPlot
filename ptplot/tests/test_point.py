@@ -9,7 +9,7 @@ from ptplot.science import const
 from ptplot.science.point import Point, PointBase
 from ptplot.science.utils import ubarf_rstar_from_alpha_beta
 
-#: $\alpha$, $\beta/H_*$, $v_\text{wall}$, and the reference $\bar{U}_f$, $r_*$ and the legacy $r_*$,
+#: $\alpha_n$, $\beta/H_*$, $v_\text{wall}$, and the reference $\bar{U}_f$, $r_*$ and the legacy $r_*$,
 #: computed with the code of 2026-11-23
 POINTS: tuple[tuple[float, float, float, float, float, float], ...] = (
     (0.1, 100, 0.9, 0.10264651688398349, 0.026362653976107417, 0.026362653976107417),
@@ -57,7 +57,7 @@ class PointTest(unittest.TestCase):
         for adiabatic_index in (const.DEFAULT_ADIABATIC_INDEX, 1.):
             for legacy in (False, True):
                 _, ubarf, r_star, _ = ubarf_rstar_from_alpha_beta(
-                    v_wall=v_wall, alpha=alpha, beta_tilde=beta_tilde, labels=None,
+                    v_wall=v_wall, alpha_n=alpha, beta_tilde=beta_tilde, labels=None,
                     adiabatic_index=adiabatic_index, legacy_nucleation_cs_max=legacy
                 )
                 for i, (a, b, v, *_) in enumerate(POINTS):

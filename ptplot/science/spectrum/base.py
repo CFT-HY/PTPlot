@@ -83,7 +83,7 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
             self,
             # Primary parameters
             v_wall: float | None = None,
-            alpha: float | None = None,
+            alpha_n: float | None = None,
             beta_tilde: float | None = None,
             ubarf: float | None = None,
             r_star: float | None = None,
@@ -103,14 +103,14 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         :param T_star: $T_*$, transition temperature
         :param g_star: $g_*$, degrees of freedom
         :param v_wall: $v_\text{wall}$, wall velocity
-        :param alpha: $\alpha$, phase transition strength
+        :param alpha_n: $\alpha_n$, phase transition strength
         :param beta_tilde: $\frac{\beta}{H}$, Inverse phase transition duration relative to $H_*$
         :param ubarf: $\bar{U}_f$, RMS fluid velocity
         :param r_star: $r_*$, typical bubble radius
         :param adiabatic_index: $\Gamma$, mean adiabatic index
         :param cs: $c_s$, sound speed. Used in this base class for:
             1) validation of sound shell thickness,
-            2) $\alpha \leftrightarrow \bar{U}_\text{f}$ conversion,
+            2) $\alpha_n \leftrightarrow \bar{U}_\text{f}$ conversion,
             which uses :py:func:`pttools.bubble.energy_budget.kappa_v_approx`,
             where it's used to determine the solution type and Chapman-Jouguet speed.
             3) $\tilde{\beta} \leftrightarrow r_*$ conversion if ``legacy_nucleation_cs_max`` is enabled
@@ -166,12 +166,12 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         # -----
         # Computed parameters
         # -----
-        #: $\alpha$, phase transition strength
-        self.alpha: float
+        #: $\alpha_n$, phase transition strength
+        self.alpha_n: float
         #: $\bar{U}_f$, RMS fluid velocity
         self.ubarf: float
-        self.alpha, self.ubarf = self.validate_alpha_ubarf(
-            alpha=alpha, ubarf=ubarf, v_wall=v_wall, adiabatic_index=adiabatic_index, cs=cs
+        self.alpha_n, self.ubarf = self.validate_alpha_ubarf(
+            alpha_n=alpha_n, ubarf=ubarf, v_wall=v_wall, adiabatic_index=adiabatic_index, cs=cs
         )
         #: $\tilde{\beta} \equiv \frac{\beta}{H_*}$, inverse phase transition duration relative to Hubble time
         self.beta_tilde: float
@@ -318,78 +318,78 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
 
     @staticmethod
     def validate_alpha_ubarf_static(
-            alpha: float | None,
+            alpha_n: float | None,
             ubarf: float | None,
             v_wall: float | None,
             adiabatic_index: float,
             cs: float,
             v_cj: float | None = None,
             model: Model | None = None) -> tuple[float, float]:
-        r"""Validate $\alpha$ and $\bar{U}_\text{f}$, and compute the one that is not given.
+        r"""Validate $\alpha_n$ and $\bar{U}_\text{f}$, and compute the one that is not given.
 
-        Exactly two of $v_\text{wall}$, $\alpha$ and $\bar{U}_\text{f}$ must be given.
+        Exactly two of $v_\text{wall}$, $\alpha_n$ and $\bar{U}_\text{f}$ must be given.
 
-        :param alpha: $\alpha$, phase transition strength
+        :param alpha_n: $\alpha_n$, phase transition strength
         :param ubarf: $\bar{U}_f$, RMS fluid velocity
         :param v_wall: $v_\text{wall}$, wall velocity
         :param adiabatic_index: $\Gamma$, mean adiabatic index
         :param cs: $c_s$, sound speed
         :param v_cj: $v_\text{CJ}$, Chapman-Jouguet speed
         :param model: Equation of state model of PTtools.
-            If given, $\alpha$ is limited to its valid range,
+            If given, $\alpha_n$ is limited to its valid range,
             see :py:meth:`pttools.models.model.Model.alpha_n_from_ubarf`.
-        :return: $\alpha$ and $\bar{U}_f$.
-            $\alpha$ is nan if it cannot be computed from $\bar{U}_f$,
-            and $\bar{U}_f$ is nan if $\alpha$ is outside the valid range of the model.
+        :return: $\alpha_n$ and $\bar{U}_f$.
+            $\alpha_n$ is nan if it cannot be computed from $\bar{U}_f$,
+            and $\bar{U}_f$ is nan if $\alpha_n$ is outside the valid range of the model.
         :raises ValueError: If not exactly two of the parameters are given
         """
-        if (v_wall is not None) and (alpha is not None) and (ubarf is None):
-            if model is not None and not model.alpha_n_min <= alpha <= model.alpha_n_max:
-                return alpha, np.nan
-            return alpha, tp.cast(float,
+        if (v_wall is not None) and (alpha_n is not None) and (ubarf is None):
+            if model is not None and not model.alpha_n_min <= alpha_n <= model.alpha_n_max:
+                return alpha_n, np.nan
+            return alpha_n, tp.cast(float,
                 ubarf_approx(
                     v_wall=v_wall,
-                    alpha_n=alpha,
+                    alpha_n=alpha_n,
                     model=model,
                     cs=cs,
                     v_cj=v_cj,
                     adiabatic_index=adiabatic_index
                 )
             )
-        if (v_wall is not None) and (alpha is None) and (ubarf is not None):
+        if (v_wall is not None) and (alpha_n is None) and (ubarf is not None):
             try:
                 # The method of the model searches alpha_n only within the valid range of the model.
                 # The functions return 0-dimensional arrays, as they are vectorized.
-                alpha = float(
+                alpha_n = float(
                     alpha_n_from_ubarf(v_wall=v_wall, ubarf=ubarf, cs=cs, adiabatic_index=adiabatic_index)
                     if model is None else
                     model.alpha_n_from_ubarf(v_wall=v_wall, ubarf=ubarf, cs=cs, adiabatic_index=adiabatic_index)
                 )
             except ValueError:
-                alpha = np.nan
-            return alpha, ubarf
-        if (v_wall is None) and (alpha is not None) and (ubarf is not None):
-            return alpha, ubarf
+                alpha_n = np.nan
+            return alpha_n, ubarf
+        if (v_wall is None) and (alpha_n is not None) and (ubarf is not None):
+            return alpha_n, ubarf
             # raise NotImplementedError(
             #     "Determining v_wall(alpha, ubarf) has not been implemented. "
             #     f"Got v_wall={v_wall}, alpha={alpha}, ubarf={ubarf_in}"
             # )
         raise ValueError(
             "Exactly two of v_wall, alpha, ubarf_in must be set. "
-            f"Got v_wall={v_wall}, alpha={alpha}, ubarf={ubarf}.")
+            f"Got v_wall={v_wall}, alpha={alpha_n}, ubarf={ubarf}.")
 
     def validate_alpha_ubarf(
             self,
-            alpha: float | None,
+            alpha_n: float | None,
             ubarf: float | None,
             v_wall: float | None,
             adiabatic_index: float,
             cs: float,
             v_cj: float | None = None,
             model: Model | None = None) -> tuple[float, float]:
-        r"""Validate $\alpha$ and $\bar{U}_\text{f}$."""
+        r"""Validate $\alpha_n$ and $\bar{U}_\text{f}$."""
         return self.validate_alpha_ubarf_static(
-            alpha=alpha, ubarf=ubarf, v_wall=v_wall, adiabatic_index=adiabatic_index, cs=cs, v_cj=v_cj, model=model
+            alpha_n=alpha_n, ubarf=ubarf, v_wall=v_wall, adiabatic_index=adiabatic_index, cs=cs, v_cj=v_cj, model=model
         )
 
     def validate_beta_r_star(

@@ -1,13 +1,16 @@
 r"""Populate the database with models, scenarios and parameter choices.
 
 The models are the benchmark sets of Caprini et al. (2019), https://arxiv.org/abs/1910.13125, section 6.
-The source papers may define the parameters differently from PTPlot, which passes ``alpha`` to PTtools as
+The source papers may define the parameters differently from PTPlot, which passes ``alpha_n`` to PTtools as
 $\alpha_{n}$ of the bag model ($\alpha_{\theta} = \frac{4}{3} \Delta\theta / w_{+}$ at $T_n$)
 and ``g_star`` as the energy-density degrees of freedom $g_{e\ast}$ (with $g_{s\ast} = g_{e\ast}$).
 Many source papers use the latent heat, $\alpha_{e} = \Delta e / \rho_{\text{rad}}$, which is larger,
 and the strongly supercooled models normalize $\alpha$ to the radiation of the CFT sector only.
 The docstrings of the methods give the source and the convention of each model.
 """
+
+# Todo: Implement conversion from the alpha values of the models to the alpha_n that ParameterChoice expects.
+# Currently the code below assumes that the alpha of the model is alpha_n, which is a rough approximation.
 
 from collections import defaultdict
 from collections.abc import Hashable
@@ -82,7 +85,7 @@ class Command(BaseCommand):
             short_label="M1",
             long_label=r"Meson-like $m_\chi=600\, \mathrm{GeV}; \, N=5.4$",
             T_star=153.5,
-            alpha=3.69994,
+            alpha_n=3.69994,
             beta_tilde=274.654
         )
         pa.save()
@@ -93,7 +96,7 @@ class Command(BaseCommand):
             short_label="M2",
             long_label=r"Meson-like $m_\chi=700\, \mathrm{GeV}; \, N=3$",
             T_star=191.881,
-            alpha=0.730951,
+            alpha_n=0.730951,
             beta_tilde=507.016
         )
         pb.save()
@@ -104,7 +107,7 @@ class Command(BaseCommand):
             short_label="G1",
             long_label=r"Glueball-like $m_\chi=200\, \mathrm{GeV}; \, N=6.6$",
             T_star=134.035,
-            alpha=392893,
+            alpha_n=392893,
             beta_tilde=82.7087
         )
         pc.save()
@@ -115,7 +118,7 @@ class Command(BaseCommand):
             short_label="G2",
             long_label=r"Glueball-like $m_\chi=200\, \mathrm{GeV}; \, N=5.4$",
             T_star=128.961,
-            alpha=9454.681,
+            alpha_n=9454.681,
             beta_tilde=150.123
         )
         pd.save()
@@ -126,7 +129,7 @@ class Command(BaseCommand):
             short_label="G3",
             long_label=r"Glueball-like $m_\chi=300\, \mathrm{GeV}; \, N=4.2$",
             T_star=147.908,
-            alpha=597.929,
+            alpha_n=597.929,
             beta_tilde=184.682
         )
         pe.save()
@@ -137,7 +140,7 @@ class Command(BaseCommand):
             short_label="G4",
             long_label=r"Glueball-like $m_\chi=1000\, \mathrm{GeV}; \, N=4.2$",
             T_star=272.358,
-            alpha=6.62143,
+            alpha_n=6.62143,
             beta_tilde=176.709
         )
         pf.save()
@@ -188,7 +191,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=f"Point {row.Index + 1:d}",  # type: ignore
                 T_star=row.T_nuc,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.beta_per_H,
                 g_star=row.rel_dof
             )
@@ -262,7 +265,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=rf"$f/\sqrt{{c}} = {row.effscale:.2f} \, \text{{GeV}}$",
                 T_star=50,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.betaoverH,
                 g_star=106.75,
                 scenario=scenario_a
@@ -282,7 +285,7 @@ class Command(BaseCommand):
                 number=first_set_point_count + row.Index + 1,  # type: ignore
                 long_label=rf"$f/\sqrt{{c}} = {row.effscale:.2f} \, \text{{GeV}}$",
                 T_star=100,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.betaoverH,
                 g_star=106.75,
                 scenario=scenario_b
@@ -393,7 +396,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=rf"{letter}: $(m_\phi, m_{{Z'}}) = ({row.mPhi:d},{row.mZp:d})\, \mathrm{{GeV}}$",
                 T_star=row.Tn,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.betaoverH,
                 g_star=row.gstar,
                 scenario=scenarios[letter]
@@ -435,7 +438,7 @@ class Command(BaseCommand):
             short_label="B1",
             long_label="$B_1$",
             T_star=1053,
-            alpha=1.60,
+            alpha_n=1.60,
             beta_tilde=10**2.36
         )
         pb1.save()
@@ -446,7 +449,7 @@ class Command(BaseCommand):
             short_label="B2",
             long_label="$B_2$",
             T_star=821.8,
-            alpha=4.61,
+            alpha_n=4.61,
             beta_tilde=10**1.99
         )
         pb2.save()
@@ -457,7 +460,7 @@ class Command(BaseCommand):
             short_label="B3",
             long_label="$B_3$",
             T_star=770.4,
-            alpha=7.86,
+            alpha_n=7.86,
             beta_tilde=10**1.79
         )
         pb3.save()
@@ -468,7 +471,7 @@ class Command(BaseCommand):
             short_label="B4",
             long_label="$B_4$",
             T_star=730.6,
-            alpha=17.1,
+            alpha_n=17.1,
             beta_tilde=10**1.48
         )
         pb4.save()
@@ -479,7 +482,7 @@ class Command(BaseCommand):
             short_label="B5",
             long_label="$B_5$",
             T_star=694.0,
-            alpha=90.1,
+            alpha_n=90.1,
             beta_tilde=10**1.97
         )
         pb5.save()
@@ -490,7 +493,7 @@ class Command(BaseCommand):
             short_label="B6",
             long_label="$B_6$",
             T_star=654.2,
-            alpha=228,
+            alpha_n=228,
             beta_tilde=10**1.86
         )
         pb6.save()
@@ -501,7 +504,7 @@ class Command(BaseCommand):
             short_label="B7",
             long_label="$B_7$",
             T_star=612.0,
-            alpha=1047,
+            alpha_n=1047,
             beta_tilde=10**1.67
         )
         pb7.save()
@@ -512,7 +515,7 @@ class Command(BaseCommand):
             short_label="B8",
             long_label="$B_8$",
             T_star=566.4,
-            alpha=4e4,
+            alpha_n=4e4,
             beta_tilde=10**1.23
         )
         pb8.save()
@@ -523,7 +526,7 @@ class Command(BaseCommand):
             short_label="B9",
             long_label="$B_9$",
             T_star=549.3,
-            alpha=4.1e6,
+            alpha_n=4.1e6,
             beta_tilde=10**0.64
         )
         pb9.save()
@@ -534,7 +537,7 @@ class Command(BaseCommand):
             short_label="B10",
             long_label="$B_{10}$",
             T_star=546.8,
-            alpha=3.3e7,
+            alpha_n=3.3e7,
             beta_tilde=10**0.34
         )
         pb10.save()
@@ -545,7 +548,7 @@ class Command(BaseCommand):
             short_label="B11",
             long_label="$B_{11}$",
             T_star=545.6,
-            alpha=4.5e8,
+            alpha_n=4.5e8,
             beta_tilde=10**-0.32
         )
         pb11.save()
@@ -556,7 +559,7 @@ class Command(BaseCommand):
             short_label="C1",
             long_label="$C_1$",
             T_star=578.4,
-            alpha=4.3,
+            alpha_n=4.3,
             beta_tilde=10**2.03
         )
         pc1.save()
@@ -567,7 +570,7 @@ class Command(BaseCommand):
             short_label="C2",
             long_label="$C_2$",
             T_star=416.2,
-            alpha=5e3,
+            alpha_n=5e3,
             beta_tilde=10**1.45
         )
         pc2.save()
@@ -578,7 +581,7 @@ class Command(BaseCommand):
             short_label="D1",
             long_label="$D_1$",
             T_star=133.7,
-            alpha=5.0,
+            alpha_n=5.0,
             beta_tilde=10**1.05
         )
         pd1.save()
@@ -589,7 +592,7 @@ class Command(BaseCommand):
             short_label="E1",
             long_label="$E_1$",
             T_star=567.2,
-            alpha=203,
+            alpha_n=203,
             beta_tilde=10**1.89
         )
         pe1.save()
@@ -674,7 +677,7 @@ class Command(BaseCommand):
                     rf"$m_2 = {row.m2:.0f}\, \mathrm{{GeV}}$, $\sin \theta = {row.sinTheta:g}$, "
                     rf"$a_2 = {row.a2:g}$, $b_3 = {row.b3:g}$, $b_4  = {row.b4:g}$"
                 ),
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 T_star=row.Tstar,
                 beta_tilde=row.betaoverH,
                 scenario=scenario2 if row.LHCflag else scenario1
@@ -729,7 +732,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=rf"$m = {row.m:.0f}\, \mathrm{{GeV}}, \, a_2 = {row.a2:.1f}$",
                 T_star=row.Tstar,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.betaoverH
             )
             point.save()
@@ -781,7 +784,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=rf"$m = {row.m:.0f}\, \mathrm{{GeV}}, \, a_2 = {row.a2:g}$",
                 T_star=row.Tstar,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.betaoverH
             )
             point.save()
@@ -820,7 +823,7 @@ class Command(BaseCommand):
             short_label=r"A",
             long_label=r"$(a_2,b_4) = (2.8,2.1)$",
             T_star=70.6,
-            alpha=0.09,
+            alpha_n=0.09,
             beta_tilde=47.35
         )
         pa.save()
@@ -831,7 +834,7 @@ class Command(BaseCommand):
             short_label=r"B",
             long_label=r"$(a_2,b_4) = (2.9,2.6)$",
             T_star=65.2,
-            alpha=0.12,
+            alpha_n=0.12,
             beta_tilde=29.96
         )
         pb.save()
@@ -842,7 +845,7 @@ class Command(BaseCommand):
             short_label=r"C",
             long_label=r"$(a_2,b_4) = (3.0,3.3)$",
             T_star=49.6,
-            alpha=0.17,
+            alpha_n=0.17,
             beta_tilde=12.54
         )
         pc.save()
@@ -853,7 +856,7 @@ class Command(BaseCommand):
             short_label=r"D",
             long_label=r"$(a_2,b_4) = (3.1,4.0)$",
             T_star=56.4,
-            alpha=0.20,
+            alpha_n=0.20,
             beta_tilde=6.42
         )
         pd.save()
@@ -901,7 +904,7 @@ class Command(BaseCommand):
                 number=row.Index + 1,  # type: ignore
                 long_label=f"Point {row.Index + 1:d}",  # type: ignore
                 T_star=row.T_nuc,
-                alpha=row.alpha,
+                alpha_n=row.alpha,
                 beta_tilde=row.beta_per_H,
                 g_star=row.rel_dof
             )
@@ -962,7 +965,7 @@ class Command(BaseCommand):
             short_label="1A",
             long_label="SUSY$_1$ point A",
             T_star=112,
-            alpha=0.037,
+            alpha_n=0.037,
             beta_tilde=277,
             scenario=scenario1
         )
@@ -974,7 +977,7 @@ class Command(BaseCommand):
             short_label="1B",
             long_label="SUSY$_1$ point B",
             T_star=95,
-            alpha=0.066,
+            alpha_n=0.066,
             beta_tilde=106,
             scenario=scenario1
         )
@@ -986,7 +989,7 @@ class Command(BaseCommand):
             short_label="1C",
             long_label="SUSY$_1$ point C",
             T_star=82,
-            alpha=0.105,
+            alpha_n=0.105,
             beta_tilde=33,
             scenario=scenario1
         )
@@ -998,7 +1001,7 @@ class Command(BaseCommand):
             short_label="1D",
             long_label="SUSY$_1$ point D",
             T_star=76.4,
-            alpha=0.143,
+            alpha_n=0.143,
             beta_tilde=6.0,
             scenario=scenario1
         )
@@ -1019,7 +1022,7 @@ class Command(BaseCommand):
             short_label="2A",
             long_label="SUSY$_2$ point A",
             T_star=135,
-            alpha=0.050,
+            alpha_n=0.050,
             beta_tilde=830,
             v_wall=0.73,
             scenario=scenario2
@@ -1032,7 +1035,7 @@ class Command(BaseCommand):
             short_label="2B",
             long_label="SUSY$_2$ point B",
             T_star=146,
-            alpha=0.040,
+            alpha_n=0.040,
             beta_tilde=2914,
             v_wall=0.72,
             scenario=scenario2
@@ -1054,7 +1057,7 @@ class Command(BaseCommand):
             short_label="3A",
             long_label="SUSY$_3$ point A",
             T_star=74,
-            alpha=0.062,
+            alpha_n=0.062,
             beta_tilde=214,
             v_wall=0.1,
             scenario=scenario3
@@ -1067,7 +1070,7 @@ class Command(BaseCommand):
             short_label="3B",
             long_label="SUSY$_3$ point B",
             T_star=74,
-            alpha=0.062,
+            alpha_n=0.062,
             beta_tilde=214,
             v_wall=0.5,
             scenario=scenario3
@@ -1080,7 +1083,7 @@ class Command(BaseCommand):
             short_label="3C",
             long_label="SUSY$_3$ point C",
             T_star=79,
-            alpha=0.045,
+            alpha_n=0.045,
             beta_tilde=200,
             v_wall=0.1,
             scenario=scenario3
@@ -1093,7 +1096,7 @@ class Command(BaseCommand):
             short_label="3D",
             long_label="SUSY$_3$ point D",
             T_star=79,
-            alpha=0.045,
+            alpha_n=0.045,
             beta_tilde=200,
             v_wall=0.5,
             scenario=scenario3
@@ -1115,7 +1118,7 @@ class Command(BaseCommand):
             short_label="4A",
             long_label="SUSY$_4$ point A",
             T_star=48,
-            alpha=0.22,
+            alpha_n=0.22,
             beta_tilde=57,
             # This has not been changed for PTtools compatibility, but was 0.95 already before.
             v_wall=0.95,
@@ -1128,8 +1131,13 @@ class Command(BaseCommand):
         r"""Two-Higgs-doublet model, :caprini_2020:`\ ` section 6.2 and Fig. 5.
 
         The points are not tabulated in https://arxiv.org/abs/1611.05874 or https://arxiv.org/abs/1705.09186.
-        $\alpha_{n} = \rho_{\text{vac}} / \rho_{\text{rad}}$ at $T_n$ (https://arxiv.org/abs/1611.05874 eq. 3.5),
+        This model defines its own $\alpha_n$ with
+        $$\alpha_{n} \equiv \frac{\rho_{\text{vac}}}{\rho_{\text{rad}}}$$
+        at $T_n$. (https://arxiv.org/abs/1611.05874 eq. 3.5)
         with $\rho_{\text{vac}}$ not defined there.
+        If $\rho_{\text{vac}} = \epsilon$ and $\rho_\text{rad} = a_+T_\text{n}^4$,
+        it then agrees with $\alpha_n$ of the bag model.
+
         $v_{\text{w}} = 0.7$ is the choice of :caprini_2020:`\ `;
         https://arxiv.org/abs/1611.05874 estimates subsonic walls.
         """
@@ -1201,7 +1209,7 @@ class Command(BaseCommand):
                 long_label=
                     rf"$(m_H,m_A) = ({row.mH:.0f},{row.mA:.0f}) \, \mathrm{{GeV}}$, $\tan \beta = {row.tanb:.0f}$",
                 T_star=row.Tn,
-                alpha=row.alpha_n,
+                alpha_n=row.alpha_n,
                 beta_tilde=row.beta_H_n,
                 scenario=scenario1
             )
@@ -1236,7 +1244,7 @@ class Command(BaseCommand):
                 long_label=
                     rf"$(m_H,m_A) = ({row.mH:.0f},{row.mA:.0f}) \, \mathrm{{GeV}}$, $\tan \beta = {row.tanb:.0f}$",
                 T_star=row.Tn,
-                alpha=row.alpha_n,
+                alpha_n=row.alpha_n,
                 beta_tilde=row.beta_H_n,
                 scenario=scenario2
             )

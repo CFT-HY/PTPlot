@@ -71,7 +71,7 @@ class GH21dbpl(CosWG20):
             self,
             # Primary parameters
             v_wall: float | None = None,
-            alpha: float | None = None,
+            alpha_n: float | None = None,
             beta_tilde: float | None = None,
             ubarf: float | None = None,
             r_star: float | None = None,
@@ -120,7 +120,7 @@ class GH21dbpl(CosWG20):
             if J_version is None else JVersion(J_version)
         super().__init__(
             T_star=T_star, g_star=g_star, v_wall=v_wall,
-            alpha=alpha, beta_tilde=beta_tilde,
+            alpha_n=alpha_n, beta_tilde=beta_tilde,
             ubarf=ubarf, r_star=r_star,
             adiabatic_index=adiabatic_index,
             f_star0_factor=f_star0_factor,
@@ -134,8 +134,8 @@ class GH21dbpl(CosWG20):
         self.suppression_factor: float = np.nan
         fit_b: float = 1.
         fit_zb: float = 1.
-        if not legacy and np.isnan(self.alpha):
-            # alpha is NaN if it cannot be computed from ubarf, e.g. if ubarf is beyond the maximum for v_wall,
+        if not legacy and np.isnan(self.alpha_n):
+            # alpha_n is NaN if it cannot be computed from ubarf, e.g. if ubarf is beyond the maximum for v_wall,
             # see validate_alpha. The spectrum is then NaN, as for the other engines.
             fit_b = fit_zb = np.nan
             if zp is None:
@@ -143,12 +143,12 @@ class GH21dbpl(CosWG20):
         elif not legacy:
             fit = cached_dbpl_fit(data_path=data_path, fit_path=fit_path)
             self.omega_p_hat, fit_zb, fit_zp, fit_b = fit.interpolate(
-                v_wall=tp.cast(float, self.v_wall), alpha_n=self.alpha
+                v_wall=tp.cast(float, self.v_wall), alpha_n=self.alpha_n
             )
             if zp is None:
                 self.zp = fit_zp
             self.suppression_factor = suppression.suppression(
-                v_wall=tp.cast(float, self.v_wall), alpha_n=self.alpha, method=suppression_method
+                v_wall=tp.cast(float, self.v_wall), alpha_n=self.alpha_n, method=suppression_method
             )
         #: $b$, spectral slope between the breaks
         self.b: float = fit_b if b is None else b

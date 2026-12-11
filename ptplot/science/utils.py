@@ -137,11 +137,11 @@ def log_range(
     if np.isscalar(x):
         x_min = x_max = tp.cast("float", x)
     elif isinstance(x, list):
-        x_min = tp.cast("float", np.nanmin([np.nanmin(sub_x) for sub_x in x]))
-        x_max = tp.cast("float", np.nanmax([np.nanmax(sub_x) for sub_x in x]))
+        x_min = tp.cast(float, np.nanmin([np.nanmin(sub_x) for sub_x in x]))
+        x_max = tp.cast(float, np.nanmax([np.nanmax(sub_x) for sub_x in x]))
     else:
-        x_min = tp.cast("float", np.nanmin(x))
-        x_max = tp.cast("float", np.nanmax(x))
+        x_min = tp.cast(float, np.nanmin(x))
+        x_max = tp.cast(float, np.nanmax(x))
 
     start = min(x_min, default[0]) if range_min is None else range_min
     stop = max(x_max, default[-1]) if range_max is None else range_max
@@ -162,7 +162,7 @@ def ptplot_version() -> str:
 
 def ubarf_rstar_from_alpha_beta(
         v_wall: th.FloatOrArrOrListOfArr1D,
-        alpha: th.FloatOrArrOrListOfArr1D,
+        alpha_n: th.FloatOrArrOrListOfArr1D,
         beta_tilde: th.FloatOrArrOrListOfArr1D,
         labels: th.StrOrListOrNestedList | None,
         model: Model | None = None,
@@ -173,9 +173,9 @@ def ubarf_rstar_from_alpha_beta(
             th.ArrOrListOfArrs,
             th.ArrOrListOfArrs,
             th.StrOrListOrNestedList | None]:
-    r"""Convert $\alpha$ and $\frac{\beta}{H}$ to $\bar{U}_f$ and $R_*$."""
+    r"""Convert $\alpha_n$ and $\frac{\beta}{H}$ to $\bar{U}_f$ and $R_*$."""
     # Ensure that input values are 2D arrays
-    v_wall, alpha, beta_tilde = atleast_2d(v_wall, alpha, beta_tilde)
+    v_wall, alpha_n, beta_tilde = atleast_2d(v_wall, alpha_n, beta_tilde)
     if labels:
         if isinstance(labels, str):
             labels = [[labels]]
@@ -187,7 +187,7 @@ def ubarf_rstar_from_alpha_beta(
             ubarf_approx(v_wall=vw, alpha_n=al, model=model, cs=cs, adiabatic_index=adiabatic_index)
             for vw, al in zip(v_wall_set, alpha_set, strict=True)
         ])
-        for v_wall_set, alpha_set in zip(v_wall, alpha, strict=True)
+        for v_wall_set, alpha_set in zip(v_wall, alpha_n, strict=True)
     ]
     r_star = [
         np.array([

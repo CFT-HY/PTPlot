@@ -115,7 +115,7 @@ class SNRGrid(ABC):
             ssm_settings: SSMSettings | None = None):
         r"""Compute the SNR grid.
 
-        :param x: Values of the parameter on the x-axis, $\alpha$ or $\bar{U}_f$
+        :param x: Values of the parameter on the x-axis, $\alpha_n$ or $\bar{U}_f$
         :param y: Values of the parameter on the y-axis, $\tilde{\beta}$ or $r_*$
         :param T_star: $T_*$, temperature at which the GWs were produced
         :param g_star: $g_*$, degrees of freedom
@@ -132,7 +132,7 @@ class SNRGrid(ABC):
         :param model: Equation of state model of PTtools for the SSM engine, see
             :py:func:`ptplot.science.spectrum.create.ssm_model`
         :param name: Name of the grid in comparison figures, defaults to the name of the engine
-        :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha$ and $\tilde{\beta}$
+        :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha_n$ and $\tilde{\beta}$
         :param log_progress_percentage: Interval of the progress logging of the SSM engine in percent.
             Set to None to disable the logging.
         :param max_workers: Maximum number of worker processes

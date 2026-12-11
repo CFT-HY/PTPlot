@@ -81,7 +81,7 @@ class Scenario(models.Model):
 
     @classmethod
     def stats_annotations(cls) -> "dict[str, BaseExpression]":
-        """Annotations for the statistics of the points of each scenario, e.g. ``points__alpha__min``.
+        """Annotations for the statistics of the points of each scenario, e.g. ``points__alpha_n__min``.
 
         See :py:func:`ptplot.methods.stats.related_stats_annotations`.
         """

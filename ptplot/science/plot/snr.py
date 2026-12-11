@@ -66,7 +66,7 @@ LEVELS_TSH_HUGE_ALPHA: th.FloatArr1D = np.array([1e-7, 1e-6, 1e-5, 1e-4])
 #: Labels of the parameters of the spectra as HTML,
 #: see :py:func:`ptplot.science.snr.point.spectrum_params`
 PARAM_LABELS_HTML: dict[str, str] = {
-    "alpha": "α",
+    "alpha_n": "α",
     "beta_tilde": "β/H<sub>*</sub>",
     "ubarf": "Ū<sub>f</sub>",
     "r_star": "r<sub>*</sub>",
@@ -141,7 +141,7 @@ class SNRFigure:
         :param grid: Precomputed SNR grid
         :param labels: Labels for the points [scenario, point], defaults to those of the grid
         :param titles: Titles for the scenarios, defaults to those of the grid
-        :param huge_alpha: Whether $\alpha$ is very large.
+        :param huge_alpha: Whether $\alpha_n$ is very large.
             If so, the contours of :py:attr:`levels_tsh_huge_alpha` are also drawn.
         :param filled: Whether to fill the SNR contour plot
         :param snr_label_locs: Locations of the SNR contour labels in the Matplotlib figure,
@@ -151,7 +151,7 @@ class SNRFigure:
         :param levels: SNR values of the contours
         :param levels_tsh: $\mathcal{H}_* \eta_\text{sh}$ values of the contours
         :param levels_tsh_huge_alpha: $\mathcal{H}_* \eta_\text{sh}$ values of the additional contours
-            for a huge $\alpha$
+            for a huge $\alpha_n$
         :param xtickpos: Positions of the x-axis ticks in the Matplotlib figure
         :param ytickpos: Positions of the y-axis ticks in the Matplotlib figure
         :param xticklabels: Labels of the x-axis ticks in the Matplotlib figure

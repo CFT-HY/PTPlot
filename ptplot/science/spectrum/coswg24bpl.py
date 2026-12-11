@@ -38,9 +38,10 @@ class CosWG24bpl(CosWG24):
         r"""$\tilde{K}$, fractional energy density of the GW source.
 
         $$\tilde{K} \equiv \frac{\alpha}{1 + \alpha}$$
-        :caprini_2024:`\ ` p. 8
+        :caprini_2024:`\ ` p. 8.
+        PTPlot presumes that $\alpha \equiv \alpha_n$.
         """
-        return self.alpha / (1 + self.alpha)
+        return self.alpha_n / (1 + self.alpha_n)
 
     def f_b(self) -> float:
         r"""$f_b$, break frequency.

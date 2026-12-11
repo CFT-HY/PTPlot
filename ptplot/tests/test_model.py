@@ -18,8 +18,8 @@ from ptplot.science.snr.point import snr_point
 from ptplot.science.spectrum import Engine
 from ptplot.tests.const import TEST_GRID_SIZE
 
-#: Number, $\alpha$, $\beta/H_*$, $T_*$ and the number of the scenario of each point of the test model.
-#: The points are deliberately not ordered by $\alpha$, and the scenarios are interleaved.
+#: Number, $\alpha_n$, $\beta/H_*$, $T_*$ and the number of the scenario of each point of the test model.
+#: The points are deliberately not ordered by $\alpha_n$, and the scenarios are interleaved.
 POINTS: tuple[tuple[int, float, float, float | None, int], ...] = (
     (1, 0.3, 100, None, 2),
     (2, 0.1, 50, 70, 1),
@@ -60,18 +60,18 @@ class ModelTest(TestCase):
         }
         for number, alpha, beta_tilde, T_star, scenario in POINTS:
             ParameterChoice.objects.create(
-                model=cls.model, number=number, alpha=alpha, beta_tilde=beta_tilde, T_star=T_star,
+                model=cls.model, number=number, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star,
                 scenario=scenarios[scenario]
             )
 
     def test_closest_point(self) -> None:
-        r"""The point whose $\alpha$ is closest to the given value should be found."""
+        r"""The point whose $\alpha_n$ is closest to the given value should be found."""
         for alpha, number in ((0.31, 1), (0.0, 2), (0.14, 2), (0.16, 4), (0.45, 3), (10., 3)):
             assert self.model.closest_point(alpha).number == number
 
     def test_closest_point_tie(self) -> None:
         """Of equally close points, the one with the smallest number should be returned."""
-        ParameterChoice.objects.create(model=self.model, number=5, alpha=0.3, beta_tilde=10)
+        ParameterChoice.objects.create(model=self.model, number=5, alpha_n=0.3, beta_tilde=10)
         assert self.model.closest_point(0.3).number == 1
 
     def test_closest_point_empty(self) -> None:
@@ -104,7 +104,7 @@ class ModelTest(TestCase):
 
     def test_point_index_other_model(self) -> None:
         """The points of other models should not be found."""
-        point = ParameterChoice.objects.create(model=self.empty_model, number=1, alpha=0.1, beta_tilde=10)
+        point = ParameterChoice.objects.create(model=self.empty_model, number=1, alpha_n=0.1, beta_tilde=10)
         with pytest.raises(ValueError, match="not a point"):
             self.model.point_index(point)
 
@@ -179,7 +179,7 @@ class ModelTest(TestCase):
             np.testing.assert_array_equal(snr, snr_model[self.model.point_index(point)])
             for i_engine, engine in enumerate(SNR_ENGINES):
                 reference, _, _ = snr_point(
-                    x=point.alpha, y=point.beta_tilde, T_star=point.T_star_value, g_star=point.g_star_value,
+                    x=point.alpha_n, y=point.beta_tilde, T_star=point.T_star_value, g_star=point.g_star_value,
                     v_wall=point.v_wall_value, noise=None, engine=engine, parallel=False,
                     legacy_nucleation_cs_max=const.DEFAULT_LEGACY_NUCLEATION_CS_MAX
                 )

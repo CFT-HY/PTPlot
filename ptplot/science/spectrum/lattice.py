@@ -122,7 +122,7 @@ class PowerSpectrumLattice(PowerSpectrum):
             self.step, step_prev, r_star=r_star, T_star=T_star, g_star=g_star
         )
         super().__init__(
-            v_wall=run.v_wall, alpha=run.alpha_n, r_star=self.spectrum.r_star, T_star=T_star, g_star=g_star,
+            v_wall=run.v_wall, alpha_n=run.alpha_n, r_star=self.spectrum.r_star, T_star=T_star, g_star=g_star,
             adiabatic_index=self.bubble.mean_adiabatic_index if adiabatic_index is None else adiabatic_index
         )
 

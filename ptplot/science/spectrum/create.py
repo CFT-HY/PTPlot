@@ -16,7 +16,7 @@ __all__ = ["power_spectrum", "ssm_model"]
 
 def power_spectrum(
         v_wall: float | None = None,
-        alpha: float | None = None,
+        alpha_n: float | None = None,
         beta_tilde: float | None = None,
         ubarf: float | None = None,
         r_star: float | None = None,
@@ -62,7 +62,7 @@ def power_spectrum(
         return (PowerSpectrumSSM.cached if cache else PowerSpectrumSSM)(
             beta_tilde=beta_tilde, T_star=T_star, g_star=g_star,
             v_wall=v_wall, adiabatic_index=adiabatic_index,
-            alpha=alpha, r_star=r_star, ubarf=ubarf,
+            alpha_n=alpha_n, r_star=r_star, ubarf=ubarf,
             f_star0_factor=f_star0_factor,
             parallel=parallel, legacy_nucleation_cs_max=legacy_nucleation_cs_max, model=model,
             settings=ssm_settings, **kwargs
@@ -71,7 +71,7 @@ def power_spectrum(
     return (spectrum_class.cached if cache else spectrum_class)(
         beta_tilde=beta_tilde, T_star=T_star, g_star=g_star,
         v_wall=v_wall, adiabatic_index=adiabatic_index,
-        alpha=alpha, r_star=r_star, ubarf=ubarf,
+        alpha_n=alpha_n, r_star=r_star, ubarf=ubarf,
         f_star0_factor=f_star0_factor,
         legacy_nucleation_cs_max=legacy_nucleation_cs_max,
         **kwargs

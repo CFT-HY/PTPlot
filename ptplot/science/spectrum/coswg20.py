@@ -35,7 +35,7 @@ class CosWG20(PowerSpectrum, abc.ABC):
             self,
             # Primary parameters
             v_wall: float | None = None,
-            alpha: float | None = None,
+            alpha_n: float | None = None,
             beta_tilde: float | None = None,
             ubarf: float | None = None,
             r_star: float | None = None,
@@ -56,7 +56,7 @@ class CosWG20(PowerSpectrum, abc.ABC):
         """
         super().__init__(
             v_wall=v_wall,
-            alpha=alpha,
+            alpha_n=alpha_n,
             beta_tilde=beta_tilde,
             ubarf=ubarf,
             r_star=r_star,

@@ -18,7 +18,7 @@ def point() -> ParameterChoice:
         model=Model(name="Test model", slug="test_model", T_star=100, g_star=100, v_wall=0.9),
         number=1,
         long_label="Test point",
-        alpha=0.1,
+        alpha_n=0.1,
         beta_tilde=100
     )
 
@@ -79,7 +79,7 @@ class PowerSpectrumTest(TestCase):
         """The spectrum should have the parameters of the point, or those of the model if not set for the point."""
         spectrum = point().power_spectrum(engine=Engine.GH21dbpl)
         assert isinstance(spectrum, Engine.GH21dbpl.spectrum)
-        assert (spectrum.alpha, spectrum.beta_tilde, spectrum.v_wall, spectrum.T_star, spectrum.g_star) == \
+        assert (spectrum.alpha_n, spectrum.beta_tilde, spectrum.v_wall, spectrum.T_star, spectrum.g_star) == \
             pytest.approx((0.1, 100, 0.9, 100, 100))
 
     @staticmethod
@@ -88,8 +88,8 @@ class PowerSpectrumTest(TestCase):
         p = point()
         r_star = p.power_spectrum().r_star
         spectrum = p.power_spectrum(v_wall=0.5, beta_tilde=None, r_star=r_star)
-        reference = power_spectrum(v_wall=0.5, alpha=0.1, r_star=r_star, T_star=100, g_star=100)
-        assert (spectrum.v_wall, spectrum.r_star, spectrum.alpha) == pytest.approx((0.5, r_star, 0.1))
+        reference = power_spectrum(v_wall=0.5, alpha_n=0.1, r_star=r_star, T_star=100, g_star=100)
+        assert (spectrum.v_wall, spectrum.r_star, spectrum.alpha_n) == pytest.approx((0.5, r_star, 0.1))
         assert spectrum.beta_tilde == pytest.approx(reference.beta_tilde)
         # The r_* of the point is given, so beta/H_* differs from that of the point for another v_wall.
         assert spectrum.beta_tilde != pytest.approx(100)
@@ -99,7 +99,7 @@ class PowerSpectrumTest(TestCase):
         r"""The $v_\text{wall}$ should override that of the point, also in the conversion of $\beta/H_*$ to $r_*$."""
         p = point()
         spectrum = p.power_spectrum(v_wall=0.5)
-        reference = power_spectrum(v_wall=0.5, alpha=0.1, beta_tilde=100, T_star=100, g_star=100)
+        reference = power_spectrum(v_wall=0.5, alpha_n=0.1, beta_tilde=100, T_star=100, g_star=100)
         assert (spectrum.v_wall, spectrum.beta_tilde) == pytest.approx((0.5, 100))
         assert spectrum.r_star == pytest.approx(reference.r_star)
         assert spectrum.r_star != pytest.approx(p.power_spectrum().r_star)
@@ -115,10 +115,10 @@ def test_figure_title() -> None:
 
 
 def test_figure_title_alpha() -> None:
-    r"""The title should contain $\alpha$ only if requested."""
+    r"""The title should contain $\alpha_n$ only if requested."""
     p = point()
-    assert r"\alpha" in p.title
-    assert p.figure_title(alpha=False) == p.title.replace(r"$\alpha = 0.1$, ", "")
+    assert r"\alpha_n" in p.title
+    assert p.figure_title(alpha=False) == p.title.replace(r"$\alpha_n = 0.1$, ", "")
     assert r"\alpha" not in p.figure_title(alpha=False, v_wall=False)
 
 

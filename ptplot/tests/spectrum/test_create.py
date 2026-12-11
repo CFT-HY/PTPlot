@@ -35,7 +35,7 @@ def test_ssm_model_given() -> None:
 def test_power_spectrum_ssm_without_sound_speeds() -> None:
     """The SSM spectrum should use the bag model when the sound speeds are not given, as by the forms."""
     spectrum = power_spectrum(
-        v_wall=const.DEFAULT_V_WALL, alpha=const.DEFAULT_ALPHA, beta_tilde=const.DEFAULT_BETA_TILDE,
+        v_wall=const.DEFAULT_V_WALL, alpha_n=const.DEFAULT_ALPHA_N, beta_tilde=const.DEFAULT_BETA_TILDE,
         engine=Engine.SSM, css2=None, csb2=None, cache=True
     )
     assert isinstance(spectrum, PowerSpectrumSSM)
@@ -45,7 +45,7 @@ def test_power_spectrum_ssm_without_sound_speeds() -> None:
 def test_power_spectrum_ssm_settings() -> None:
     """The accuracy settings should be given to the SSM spectrum."""
     spectrum = power_spectrum(
-        v_wall=const.DEFAULT_V_WALL, alpha=const.DEFAULT_ALPHA, beta_tilde=const.DEFAULT_BETA_TILDE,
+        v_wall=const.DEFAULT_V_WALL, alpha_n=const.DEFAULT_ALPHA_N, beta_tilde=const.DEFAULT_BETA_TILDE,
         engine=Engine.SSM, ssm_settings=TEST_SSM_SETTINGS
     )
     assert isinstance(spectrum, PowerSpectrumSSM)

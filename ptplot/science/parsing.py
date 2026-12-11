@@ -52,8 +52,8 @@ class PTPlotParser(argparse.ArgumentParser):
                 help=const.V_WALL_NAME
             )
             self.add_argument(
-                "-alpha", "--alpha", type=float, default=const.DEFAULT_ALPHA,
-                help=const.ALPHA_NAME
+                "-alpha", "--alpha", type=float, default=const.DEFAULT_ALPHA_N,
+                help=const.ALPHA_N_NAME
             )
             self.add_argument(
                 "-beta_tilde", "--beta_tilde", type=float, default=const.DEFAULT_BETA_TILDE,

@@ -11,14 +11,14 @@ import pttools.ssm.const as ssm_const
 import ptplot.science.type_hints as th
 
 __all__ = [
-    "ALPHA_NAME",
-    "ALPHA_NAME_LATEX",
+    "ALPHA_N_NAME",
+    "ALPHA_N_NAME_LATEX",
     "BETA_TILDE_NAME",
     "BETA_TILDE_NAME_LATEX",
     "CS0",
     "CS0_2",
     "DEFAULT_ADIABATIC_INDEX",
-    "DEFAULT_ALPHA",
+    "DEFAULT_ALPHA_N",
     "DEFAULT_ALPHA_N_RANGE",
     "DEFAULT_BETA_TILDE",
     "DEFAULT_BETA_TILDE_RANGE",
@@ -59,8 +59,8 @@ __all__ = [
 # -----
 #: Default mean adiabatic index $\Gamma$
 DEFAULT_ADIABATIC_INDEX: float = bubble_const.DEFAULT_ADIABATIC_INDEX
-#: Default transition strength $\alpha$
-DEFAULT_ALPHA: float = 0.1
+#: Default transition strength $\alpha_n$
+DEFAULT_ALPHA_N: float = 0.1
 #: Default Hubble-scaled nucleation rate parameter $\tilde{\beta} \equiv \frac{\beta}{H_*}$
 DEFAULT_BETA_TILDE: float = 10.
 #: Default degrees of freedom $g_*$
@@ -153,14 +153,14 @@ YEAR_IN_SECONDS: float = omgw0_const.YEAR_IN_SECONDS
 # -----
 # Names
 # -----
-ALPHA_NAME: str = "transition strength (α)"
+ALPHA_N_NAME: str = "transition strength (αₙ)"
 BETA_TILDE_NAME: str = "inverse phase transition duration (β/H)"
 G_STAR_NAME: str = "degrees of freedom (g*)"
 HUGE_ALPHA_NAME: str = "huge α"
 T_STAR_NAME: str = "nucleation temperature (T*, GeV)"
 V_WALL_NAME: str = "wall velocity (v_w)"
 # Names with LaTeX symbols for the web pages
-ALPHA_NAME_LATEX: str = r"transition strength ($\alpha$)"
+ALPHA_N_NAME_LATEX: str = r"transition strength ($\alpha_n$)"
 BETA_TILDE_NAME_LATEX: str = r"inverse phase transition duration ($\beta/H_*$)"
 G_STAR_NAME_LATEX: str = r"degrees of freedom ($g_*$)"
 T_STAR_NAME_LATEX: str = r"nucleation temperature ($T_*$, GeV)"

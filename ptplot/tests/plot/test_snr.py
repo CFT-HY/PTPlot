@@ -123,7 +123,7 @@ class SNRFigureTest(TestCase):
             np.testing.assert_array_equal(spectrum.x, grid.f[f_indices])
             np.testing.assert_array_equal(spectrum.y, grid.spectra[iy, ix, f_indices])
             info = next(fig.select_annotations(selector={"name": "selected"}))
-            for name in ("alpha", "beta_tilde", "ubarf", "r_star"):
+            for name in ("alpha_n", "beta_tilde", "ubarf", "r_star"):
                 assert f"{PARAM_LABELS_HTML[name]} = {grid.spectrum_params[name][iy, ix]:.3g}" in info.text
             assert f"SNR = {grid.snr[iy, ix]:.3g}" in info.text
 

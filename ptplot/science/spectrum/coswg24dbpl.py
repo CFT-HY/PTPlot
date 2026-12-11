@@ -113,7 +113,8 @@ class CosWG24dbpl(CosWG24):
         r"""$K$, kinetic energy fraction.
 
         $$K \simeq 0.6 \kappa \frac{\alpha}{1 + \alpha} \approx 0.6 \Gamma \bar{U}_f^2$$
-        :caprini_2024:`\ ` p. 10.
+        :caprini_2024:`\ ` arXiv p. 10, JCAP p. 9.
+        PTPlot presumes that $\alpha \equiv \alpha_n$.
         The factor 0.6 is the efficiency of producing bulk kinetic energy relative to a single bubble.
         """
         return super().kinetic_energy_fraction

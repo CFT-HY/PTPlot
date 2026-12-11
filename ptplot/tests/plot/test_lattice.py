@@ -78,7 +78,7 @@ class LatticeFigureTest(TestCase):
             name="Test model", slug="test_model", v_wall=0.95, T_star=100, g_star=100, has_scenarios=False
         )
         for number, alpha in enumerate((0.1, 0.45, 0.7), start=1):
-            ParameterChoice.objects.create(model=cls.model, number=number, alpha=alpha, beta_tilde=100)
+            ParameterChoice.objects.create(model=cls.model, number=number, alpha_n=alpha, beta_tilde=100)
 
     def test_lattice_figures(self) -> None:
         """Each simulation should be compared at the point whose alpha is closest to that of the simulation."""
@@ -130,7 +130,7 @@ class LatticeFigureTest(TestCase):
         run = next(iter(runs().values()))
         point = ParameterChoice(
             model=Model(name="Test", slug="test", T_star=100, g_star=100, v_wall=0.95),
-            number=1, alpha=0.5, beta_tilde=100
+            number=1, alpha_n=0.5, beta_tilde=100
         )
         assert isinstance(
             lattice_figure(point, run, engines=(ENGINES[0], Engine.SSM), ssm_settings=SSM_SETTINGS), Figure
@@ -139,7 +139,7 @@ class LatticeFigureTest(TestCase):
         assert r_star != pytest.approx(point.power_spectrum().r_star)
 
     def test_lattice_comparison_alpha(self) -> None:
-        r"""The engines should have the $\alpha_n$ of the simulation, or the $\alpha$ of the point if requested.
+        r"""The engines should have the $\alpha_n$ of the simulation, or the $\alpha_n$ of the point if requested.
 
         The $\beta/H_*$ is that of the point in both cases.
         """
@@ -148,21 +148,21 @@ class LatticeFigureTest(TestCase):
         noise = resolve_noise(None)
         for run in runs().values():
             point = self.model.closest_point(run.alpha_n)
-            assert point.alpha != pytest.approx(run.alpha_n)
-            for point_alpha, alpha in ((False, run.alpha_n), (True, point.alpha)):
+            assert point.alpha_n != pytest.approx(run.alpha_n)
+            for point_alpha, alpha in ((False, run.alpha_n), (True, point.alpha_n)):
                 comparison = lattice_comparison_at_point(
                     point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS, point_alpha=point_alpha
                 )
                 for engine in ENGINES:
-                    spectrum = point.power_spectrum(engine=engine, v_wall=run.v_wall, alpha=alpha)
-                    assert (spectrum.alpha, spectrum.beta_tilde) == pytest.approx((alpha, point.beta_tilde))
+                    spectrum = point.power_spectrum(engine=engine, v_wall=run.v_wall, alpha_n=alpha)
+                    assert (spectrum.alpha_n, spectrum.beta_tilde) == pytest.approx((alpha, point.beta_tilde))
                     np.testing.assert_allclose(
                         comparison.curves[spectrum.SHORT_NAME].omgw0_h2,
                         spectrum.power_spectrum(noise.f, noise=noise)[0],
                         rtol=1e-12
                     )
                 title = tp.cast(str, comparison.title)
-                assert (rf"$\alpha = {as_latex(point.alpha)}$" in title) == point_alpha
+                assert (rf"$\alpha_n = {as_latex(point.alpha_n)}$" in title) == point_alpha
 
     def test_lattice_comparison_engine_kwargs(self) -> None:
         """The engine-specific parameters should be given to the spectra of their engines only."""
@@ -177,7 +177,7 @@ class LatticeFigureTest(TestCase):
         )
         default = lattice_comparison_at_point(point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS)
         spectrum = point.power_spectrum(
-            engine=Engine.GH21dbpl, v_wall=run.v_wall, alpha=run.alpha_n, J_version=JVersion.SOURCE_LIFETIME_FACTOR
+            engine=Engine.GH21dbpl, v_wall=run.v_wall, alpha_n=run.alpha_n, J_version=JVersion.SOURCE_LIFETIME_FACTOR
         )
         np.testing.assert_allclose(
             comparison.curves[Engine.GH21dbpl.value].omgw0_h2, spectrum.power_spectrum(noise.f, noise=noise)[0],
@@ -208,7 +208,7 @@ class LatticeFigureTest(TestCase):
         for name, suppressed in (("deflagration", True), ("detonation", False)):
             run = runs()[name]
             assert run.nuc_type == NucType.SIMULTANEOUS
-            point = ParameterChoice(model=model, number=1, alpha=run.alpha_n, beta_tilde=100)
+            point = ParameterChoice(model=model, number=1, alpha_n=run.alpha_n, beta_tilde=100)
             ssm = point.power_spectrum(engine=Engine.SSM, v_wall=run.v_wall, ssm_settings=SSM_SETTINGS)
             assert isinstance(ssm, PowerSpectrumSSM)
             r_star0 = point.power_spectrum(v_wall=run.v_wall).r_star
@@ -238,7 +238,7 @@ class LatticeFigureTest(TestCase):
         """The comparison at a point should require the SSM, whose r_* is used for the lattice spectra."""
         point = ParameterChoice(
             model=Model(name="Test", slug="test", T_star=100, g_star=100, v_wall=0.95),
-            number=1, alpha=0.5, beta_tilde=100
+            number=1, alpha_n=0.5, beta_tilde=100
         )
         run = tp.cast(LatticeRun, SimpleNamespace(alpha_n=0.5, v_wall=0.44))
         with pytest.raises(ValueError, match="must include the SSM"):
@@ -309,7 +309,7 @@ def test_lattice_comparison(tmp_path: Path) -> None:
         pytest.skip("The data of the lattice simulations is not available.")
     run = runs()["detonation"]
     lattice = PowerSpectrumLattice(run, r_star=0.1, name="sim")
-    spectra = [engine.spectrum(v_wall=run.v_wall, alpha=run.alpha_n, r_star=0.1) for engine in ENGINES]
+    spectra = [engine.spectrum(v_wall=run.v_wall, alpha_n=run.alpha_n, r_star=0.1) for engine in ENGINES]
     comparison = lattice_comparison(lattice, spectra, title="Title")
     names = ["sim_accumulated", "sim_asymptote"] + [engine.spectrum.SHORT_NAME for engine in ENGINES]
     assert list(comparison.snrs) == names
@@ -350,7 +350,7 @@ def test_lattice_comparison_references() -> None:
     assert (reference_run.v_wall, reference_run.alpha_n) == (run.v_wall, run.alpha_n)
     lattice = PowerSpectrumLattice(run, r_star=0.1, name="sim")
     reference = PowerSpectrumLattice(reference_run, r_star=0.1, name=CHW19_NAME)
-    spectra = [engine.spectrum(v_wall=run.v_wall, alpha=run.alpha_n, r_star=0.1) for engine in ENGINES]
+    spectra = [engine.spectrum(v_wall=run.v_wall, alpha_n=run.alpha_n, r_star=0.1) for engine in ENGINES]
     comparison = lattice_comparison(lattice, spectra, references=[reference])
     assert list(comparison.curves) == ["sim_accumulated", "sim_asymptote", f"{CHW19_NAME}_accumulated"] + [
         engine.spectrum.SHORT_NAME for engine in ENGINES
@@ -367,7 +367,7 @@ def test_ssm_curves() -> None:
     """The exponential nucleation should be that of the SSM engine, and faded, and both should have its r_*."""
     noise = resolve_noise(None)
     settings = SSMSettings(n_z_lookup=500, nT=100)
-    ssm = PowerSpectrumSSM(v_wall=0.92, alpha=0.67, r_star=0.1, settings=settings)
+    ssm = PowerSpectrumSSM(v_wall=0.92, alpha_n=0.67, r_star=0.1, settings=settings)
     curves = ssm_curves(ssm, noise)
     assert list(curves) == ["SSM_exponential", "SSM_simultaneous"]
     exp, sim = curves.values()

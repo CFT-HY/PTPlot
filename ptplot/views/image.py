@@ -66,7 +66,7 @@ def ps_image(request: HttpRequest) -> HttpResponse:
         T_star=form.cleaned_data["T_star"],
         g_star=form.cleaned_data["g_star"],
         v_wall=form.cleaned_data["v_wall"],
-        alpha=form.cleaned_data["alpha"],
+        alpha_n=form.cleaned_data["alpha"],
         beta_tilde=form.cleaned_data["beta_tilde"],
         engine=form.cleaned_data["engine"],
         model=form.model,
@@ -81,7 +81,7 @@ def ps_image(request: HttpRequest) -> HttpResponse:
 
 
 def snr_alpha_beta(request: HttpRequest) -> HttpResponse:
-    r"""SNR plot with $\alpha$ on the x-axis and $\beta/H$ on the y-axis."""
+    r"""SNR plot with $\alpha_n$ on the x-axis and $\beta/H$ on the y-axis."""
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
 

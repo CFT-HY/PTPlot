@@ -77,7 +77,7 @@ class GH21dbplParams:
         for i, alpha_n in enumerate(alpha_ns):
             for j, v_wall in enumerate(v_walls):
                 spectrum = GH21dbpl(
-                    v_wall=v_wall, alpha=alpha_n, r_star=r_star, T_star=T_star, g_star=g_star,
+                    v_wall=v_wall, alpha_n=alpha_n, r_star=r_star, T_star=T_star, g_star=g_star,
                     data_path=data_path, fit_path=fit_path
                 )
                 omega_p0_h2[i, j] = spectrum.omega_peak_h2()

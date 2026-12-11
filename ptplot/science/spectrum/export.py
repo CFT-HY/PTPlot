@@ -36,7 +36,7 @@ F_AXIS: str = "f"
 POWER_SPECTRUM_FIELDS: Fields = Fields(
     # Parameters
     Field("v_wall", presets=PRESETS_MINIMAL_FULL, description=r"$v_\text{wall}$, wall speed"),
-    Field("alpha", presets=PRESETS_MINIMAL_FULL, description=r"$\alpha$, phase transition strength"),
+    Field("alpha_n", presets=PRESETS_MINIMAL_FULL, description=r"$\alpha_n$, phase transition strength"),
     Field(
         "beta_tilde", presets=PRESETS_MINIMAL_FULL,
         description=r"$\tilde{\beta} = \beta / H_*$, inverse phase transition duration relative to $H_*$"),

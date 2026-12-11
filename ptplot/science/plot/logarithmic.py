@@ -38,7 +38,7 @@ def add_points(
         y: th.FloatOrArrOrList1D2D,
         labels: th.StrOrListOrNestedList | None = None,
         titles: th.StrOrList | None = None) -> tuple[th.ArrOrListOfArrs, th.ArrOrListOfArrs]:
-    r"""Add points to a $(\alpha, \beta/H)$ plot.
+    r"""Add points to a $(\alpha_n, \beta/H)$ plot.
 
     The points are drawn above the highlighted points of :py:func:`add_highlights`, see :py:data:`POINTS_ZORDER`.
     """

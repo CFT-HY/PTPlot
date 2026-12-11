@@ -57,7 +57,7 @@ def model_scenario_plot(request: HttpRequest, model_id: int, scenario_id: int) -
 
 
 def model_scenario_snr_alpha_beta(request: HttpRequest, model_id: int, scenario_id: int) -> HttpResponse:
-    r"""Display a group of scenario points on the $\alpha, \beta/H$ SNR plot."""
+    r"""Display a group of scenario points on the $\alpha_n, \beta/H$ SNR plot."""
     scenario: Scenario = get_object_or_404_related(
         Scenario,
         related=["model"],

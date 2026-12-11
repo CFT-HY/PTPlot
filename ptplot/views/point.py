@@ -42,7 +42,7 @@ def model_point_plot(request: HttpRequest, model_id: int, point_id: int) -> Http
 
 
 def model_point_snr_alpha_beta(request: HttpRequest, model_id: int, point_id: int) -> HttpResponse:
-    r"""Display an individual model point on the $\alpha, \beta/H$ SNR plot."""
+    r"""Display an individual model point on the $\alpha_n, \beta/H$ SNR plot."""
     point: ParameterChoice = get_object_or_404_related(
         ParameterChoice,
         related=["model", "scenario"],

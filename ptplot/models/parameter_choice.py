@@ -46,7 +46,7 @@ class ParameterChoice(PointBase, models.Model):
     """
 
     #: Fields for which statistics are computed
-    STATS_FIELDS: tp.ClassVar[tuple[str, ...]] = ("alpha", "beta_tilde", "v_wall", "T_star", "g_star")
+    STATS_FIELDS: tp.ClassVar[tuple[str, ...]] = ("alpha_n", "beta_tilde", "v_wall", "T_star", "g_star")
 
     model = models.ForeignKey(Model, on_delete=models.CASCADE, related_name="points")
     number = models.IntegerField()
@@ -54,9 +54,9 @@ class ParameterChoice(PointBase, models.Model):
     long_label = models.CharField(max_length=100)
     scenario = models.ForeignKey(Scenario, on_delete=models.CASCADE, null=True, related_name="points")
     # Numerical values that must be provided for the point
-    alpha = LatexFloatField(
-        verbose_name=const.ALPHA_NAME,
-        verbose_name_latex=const.ALPHA_NAME_LATEX,
+    alpha_n = LatexFloatField(
+        verbose_name=const.ALPHA_N_NAME,
+        verbose_name_latex=const.ALPHA_N_NAME_LATEX,
         validators=[
             validators.MinValueValidator(0)
         ]
@@ -109,7 +109,7 @@ class ParameterChoice(PointBase, models.Model):
 
     @classmethod
     def all_stats_annotations(cls) -> "dict[str, BaseExpression]":
-        """Annotations for the statistics over all the points of a queryset, e.g. ``all__alpha__min``.
+        """Annotations for the statistics over all the points of a queryset, e.g. ``all__alpha_n__min``.
 
         See :py:func:`ptplot.methods.stats.window_stats_annotations`.
         """
@@ -132,9 +132,9 @@ class ParameterChoice(PointBase, models.Model):
     # -----
 
     @property
-    def alpha_value(self) -> float:
-        r"""$\alpha$, phase transition strength of this point."""
-        return self.alpha
+    def alpha_n_value(self) -> float:
+        r"""$\alpha_n$, phase transition strength of this point."""
+        return self.alpha_n
 
     @property
     def beta_tilde_value(self) -> float:
@@ -153,7 +153,7 @@ class ParameterChoice(PointBase, models.Model):
 
     @property
     def title(self) -> str:
-        r"""Title of the figures of this point, containing $\alpha$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$."""
+        r"""Title of the figures of this point, containing $\alpha_n$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$."""
         return self.figure_title()
 
     @property
@@ -175,7 +175,7 @@ class ParameterChoice(PointBase, models.Model):
 
         :return: Fluid velocity profile figure, titled with the parameters of this point
         """
-        return bubble_v_figure(v_wall=self.v_wall_value, alpha_n=self.alpha, title=self.title)
+        return bubble_v_figure(v_wall=self.v_wall_value, alpha_n=self.alpha_n, title=self.title)
 
     def bubble_w_figure(self) -> Figure:
         r"""Plot the enthalpy profile $w(\xi)/w_n$ of the SSM bubble of this point.
@@ -184,7 +184,7 @@ class ParameterChoice(PointBase, models.Model):
 
         :return: Enthalpy profile figure, titled with the parameters of this point
         """
-        return bubble_w_figure(v_wall=self.v_wall_value, alpha_n=self.alpha, title=self.title)
+        return bubble_w_figure(v_wall=self.v_wall_value, alpha_n=self.alpha_n, title=self.title)
 
     def csv(
             self,
@@ -206,7 +206,7 @@ class ParameterChoice(PointBase, models.Model):
             T_star=self.T_star_value,
             g_star=self.g_star_value,
             v_wall=self.v_wall_value,
-            alpha=self.alpha,
+            alpha_n=self.alpha_n,
             beta_tilde=self.beta_tilde,
             engine=engine,
             legacy_nucleation_cs_max=legacy_nucleation_cs_max,
@@ -217,14 +217,14 @@ class ParameterChoice(PointBase, models.Model):
         return csv
 
     def figure_title(self, v_wall: bool = True, alpha: bool = True) -> str:
-        r"""Title of the figures of this point, containing $\alpha$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$.
+        r"""Title of the figures of this point, containing $\alpha_n$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$.
 
         :param v_wall: Whether to include $v_\text{wall}$, e.g. not when the figure uses another $v_\text{wall}$
-        :param alpha: Whether to include $\alpha$, e.g. not when the figure uses another $\alpha$
+        :param alpha: Whether to include $\alpha_n$, e.g. not when the figure uses another $\alpha_n$
         :return: Title
         """
         return ", ".join([
-            *([rf"$\alpha = {as_latex(self.alpha)}$"] if alpha else []),
+            *([rf"$\alpha_n = {as_latex(self.alpha_n)}$"] if alpha else []),
             rf"$\beta/H_* = {as_latex(self.beta_tilde)}$",
             *([rf"$v_\mathrm{{w}} = {as_latex(self.v_wall_value)}$"] if v_wall else []),
             rf"$T_* = {as_latex(self.T_star_value)}$ GeV",
@@ -255,7 +255,7 @@ class ParameterChoice(PointBase, models.Model):
             "T_star": self.T_star_value,
             "g_star": self.g_star_value,
             "v_wall": self.v_wall_value if v_wall is None else v_wall,
-            "alpha": self.alpha,
+            "alpha_n": self.alpha_n,
             "beta_tilde": self.beta_tilde,
         }
         return power_spectrum(
@@ -321,7 +321,7 @@ class ParameterChoice(PointBase, models.Model):
         """
         return snr_points(
             v_wall=np.array([self.v_wall_value]),
-            alpha_n=np.array([self.alpha]),
+            alpha_n=np.array([self.alpha_n]),
             beta_tilde=np.array([self.beta_tilde]),
             T_star=np.array([self.T_star_value]),
             g_star=np.array([self.g_star_value]),
@@ -418,7 +418,7 @@ class ParameterChoice(PointBase, models.Model):
             g_star=self.g_star_value if g_star is None else g_star,
             v_wall=self.v_wall_value if v_wall is None else v_wall,
             noise=noise,
-            alpha_points=self.alpha,
+            alpha_points=self.alpha_n,
             beta_tilde_points=self.beta_tilde,
             v_wall_points=self.v_wall_value,
             labels_points=self.short_label,
@@ -467,7 +467,7 @@ class ParameterChoice(PointBase, models.Model):
             T_star=self.T_star_value if T_star is None else T_star,
             g_star=self.g_star_value if g_star is None else g_star,
             noise=noise,
-            alpha_points=self.alpha,
+            alpha_points=self.alpha_n,
             beta_tilde_points=self.beta_tilde,
             v_wall_points=self.v_wall_value,
             labels_points=self.short_label,

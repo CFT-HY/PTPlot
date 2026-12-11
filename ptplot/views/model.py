@@ -86,7 +86,7 @@ def model_detail_plot(request: HttpRequest, model_id: int) -> HttpResponse:
 
 
 def model_snr_alpha_beta(request: HttpRequest, model_id: int) -> HttpResponse:
-    r"""Display the SNR values of the model points on the $(\alpha, \beta/H)$ plane."""
+    r"""Display the SNR values of the model points on the $(\alpha_n, \beta/H)$ plane."""
     model: Model = get_object_or_404_related(
         Model,
         prefetch=["scenarios", "scenarios__points"],

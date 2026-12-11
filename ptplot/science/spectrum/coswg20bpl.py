@@ -40,7 +40,7 @@ class CosWG20bpl(CosWG20):
             self,
             # Primary parameters
             v_wall: float | None = None,
-            alpha: float | None = None,
+            alpha_n: float | None = None,
             beta_tilde: float | None = None,
             ubarf: float | None = None,
             r_star: float | None = None,
@@ -59,7 +59,7 @@ class CosWG20bpl(CosWG20):
         """
         super().__init__(
             v_wall=v_wall,
-            alpha=alpha,
+            alpha_n=alpha_n,
             beta_tilde=beta_tilde,
             ubarf=ubarf,
             r_star=r_star,
@@ -182,7 +182,7 @@ class CosWG20bpl(CosWG20):
         """
         fp = f / self.f_turb()
         return 3.35e-4 / self.beta_tilde \
-            * (self.k_turb * self.alpha / (1 + self.alpha))**(3/2) \
+            * (self.k_turb * self.alpha_n / (1 + self.alpha_n))**(3 / 2) \
             * (100 / self.g_star)**(1/3) * self.v_wall * self.S_turb(f, fp)
 
     def S_turb(self, f: th.FloatOrArr, fp: th.FloatOrArr) -> th.FloatOrArr:

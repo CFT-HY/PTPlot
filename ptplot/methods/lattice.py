@@ -12,7 +12,7 @@ __all__ = ["find_closest_points"]
 
 
 def find_closest_points(model: "Model", runs: Iterable[LatticeRunParams]) -> "dict[str, ParameterChoice]":
-    r"""Find the points of a model whose $\alpha$ is closest to the $\alpha_n$ of the lattice simulations.
+    r"""Find the points of a model whose $\alpha_n$ is closest to the $\alpha_n$ of the lattice simulations.
 
     See :py:meth:`ptplot.models.model.Model.closest_point`.
     The points can be highlighted in the SNR figures, see :py:class:`ptplot.science.plot.snr.SNRFigure`.

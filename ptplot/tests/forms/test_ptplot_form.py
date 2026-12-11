@@ -47,7 +47,7 @@ class PTPlotFormTest(TestCase):
         assert form.model is BAG
 
     def test_alpha_outside_model(self) -> None:
-        r"""$\alpha$ outside the valid range of the model of the SSM should be a validation error."""
+        r"""$\alpha_n$ outside the valid range of the model of the SSM should be a validation error."""
         form = self.form(engine=Engine.SSM, alpha="0.1", css2="1/4", csb2="0.3")
         assert not form.is_valid()
         assert "Invalid alpha" in str(form.non_field_errors())

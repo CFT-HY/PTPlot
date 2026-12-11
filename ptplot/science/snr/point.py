@@ -32,7 +32,7 @@ __all__ = [
 logger: logging.Logger = logging.getLogger(__name__)
 
 #: Parameters of the power spectra that are stored for each point of an SNR grid, see :py:func:`spectrum_params`
-SPECTRUM_PARAMS: tuple[str, ...] = ("alpha", "beta_tilde", "ubarf", "r_star")
+SPECTRUM_PARAMS: tuple[str, ...] = ("alpha_n", "beta_tilde", "ubarf", "r_star")
 #: Additional parameters of the power spectra of the Sound Shell Model, see :py:func:`spectrum_params`
 SPECTRUM_PARAMS_SSM: tuple[str, ...] = ("ubarf_bubble", "ubarf_spectrum")
 
@@ -70,7 +70,7 @@ def snr_point(
         ssm_settings: SSMSettings | None = None) -> tuple[float, float, SNRPointSpectrum]:
     r"""Compute the SNR value of a single point in the parameter space.
 
-    :param x: $\alpha$ or $\bar{U}_f$
+    :param x: $\alpha_n$ or $\bar{U}_f$
     :param y: $\tilde{\beta}$ or $r_*$
     :param T_star: $T_*$, temperature at which the GWs were produced
     :param g_star: $g_*$, degrees of freedom
@@ -78,7 +78,7 @@ def snr_point(
     :param noise: Which noise curve to use
     :param engine: Which power spectrum engine to use
     :param adiabatic_index: $\Gamma$, mean adiabatic index
-    :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha$ and $\tilde{\beta}$
+    :param ubarf_rstar: Whether $x$ and $y$ are $\bar{U}_f$ and $r_*$ instead of $\alpha_n$ and $\tilde{\beta}$
     :param f_star0_factor: Correction factor for $f_{\ast,0}$,
         see :py:class:`~ptplot.science.spectrum.base.PowerSpectrum`
     :param parallel: Enable parallel processing for the spectrum if the engine supports it
@@ -96,7 +96,7 @@ def snr_point(
     """
     noise = resolve_noise(noise)
     kwargs: dict[str, tp.Any] = {"ubarf": x, "r_star": y} if ubarf_rstar \
-        else {"alpha": x, "beta_tilde": y}
+        else {"alpha_n": x, "beta_tilde": y}
     try:
         spectrum = power_spectrum(
             T_star=T_star,
@@ -146,7 +146,7 @@ def extract_record(spectrum: PowerSpectrum, extractor: Extractor) -> Record | No
     except Exception as exc:
         logger.exception(
             "Failed to extract the fields of the %s spectrum with v_wall=%s, alpha=%s, r_star=%s for exporting",
-            spectrum.ENGINE, spectrum.v_wall, spectrum.alpha, spectrum.r_star,
+            spectrum.ENGINE, spectrum.v_wall, spectrum.alpha_n, spectrum.r_star,
             exc_info=exc
         )
         return None
@@ -164,7 +164,7 @@ def param_names(engine: Engine) -> tuple[str, ...]:
 def spectrum_params(spectrum: PowerSpectrum) -> dict[str, float]:
     r"""Parameters of a computed power spectrum, as they were computed when the spectrum was created.
 
-    The parameters are $\alpha$, $\tilde{\beta}$, $\bar{U}_f$ and $r_*$
+    The parameters are $\alpha_n$, $\tilde{\beta}$, $\bar{U}_f$ and $r_*$
     (see :py:class:`~ptplot.science.spectrum.base.PowerSpectrum`).
     For the Sound Shell Model, they include also ``ubarf_bubble``,
     $\bar{U}_f$ of the fluid shell (:py:attr:`pttools.bubble.bubble.Bubble.ubarf`),
@@ -177,7 +177,7 @@ def spectrum_params(spectrum: PowerSpectrum) -> dict[str, float]:
     :return: Parameters by the names of :py:func:`param_names`
     """
     params = {
-        "alpha": spectrum.alpha,
+        "alpha_n": spectrum.alpha_n,
         "beta_tilde": spectrum.beta_tilde,
         "ubarf": spectrum.ubarf,
         "r_star": spectrum.r_star,

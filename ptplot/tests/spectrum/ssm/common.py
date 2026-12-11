@@ -79,7 +79,7 @@ def spectrum(
         **kwargs: tp.Any) -> PowerSpectrumSSM:
     """Create an SSM power spectrum with the test parameters, which can be overridden."""
     return PowerSpectrumSSM.cached(
-        v_wall=v_wall, alpha=alpha, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star, **kwargs
+        v_wall=v_wall, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star, **kwargs
     )
 
 

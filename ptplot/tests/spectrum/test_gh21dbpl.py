@@ -155,7 +155,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         r"""$J$ should be that of :gowling_2021:`\ ` eq. 2.7, 2.8."""
         # K from calc_ke_frac(0.6, 0.1) of Ke_frac.py of the fisher_analysis repository
         K = 0.03690783215418014
-        spectrum = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1)
+        spectrum = GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=0.1)
         assert spectrum.kinetic_energy_fraction == pytest.approx(K, rel=1e-12)
         assert spectrum.J() == pytest.approx(0.1 * (1 - (1 + 2 * 0.1 / np.sqrt(K))**-0.5), rel=1e-12)
 
@@ -168,9 +168,9 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         K = 0.03690783215418014
         r_star = 0.1
         spectra = {
-            version: GH21dbpl(v_wall=0.6, alpha=0.1, r_star=r_star, J_version=version) for version in JVersion
+            version: GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=r_star, J_version=version) for version in JVersion
         }
-        default = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=r_star)
+        default = GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=r_star)
         assert default.J_version == GH21DBPL_J_VERSION == JVersion.SQRT_NO_ADIABATIC_INDEX
         assert default.J() == spectra[JVersion.SQRT_NO_ADIABATIC_INDEX].J()
 
@@ -196,7 +196,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
                 spectrum.power_spectrum(f)[0], default.power_spectrum(f)[0] * spectrum.J() / default.J(), rtol=1e-12
             )
         # The version can be given as a string, and through power_spectrum() of ptplot.science.spectrum.create.
-        created = power_spectrum(v_wall=0.6, alpha=0.1, r_star=r_star, engine=Engine.GH21dbpl, J_version="sqrt")
+        created = power_spectrum(v_wall=0.6, alpha_n=0.1, r_star=r_star, engine=Engine.GH21dbpl, J_version="sqrt")
         assert isinstance(created, GH21dbpl)
         assert created.J_version == JVersion.SQRT
         assert created.J() == spectra[JVersion.SQRT].J()
@@ -204,10 +204,10 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     @staticmethod
     def test_J_version_legacy() -> None:
         """The legacy version should default to the earlier J, and the argument old should override the version."""
-        spectrum = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1, legacy=True)
+        spectrum = GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=0.1, legacy=True)
         assert spectrum.J_version == JVersion.SQRT
         assert spectrum.J() == pytest.approx(PowerSpectrum.J(spectrum, old=True), rel=1e-14)
-        default = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1)
+        default = GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=0.1)
         assert default.J(old=False) == pytest.approx(PowerSpectrum.J(default, old=False), rel=1e-14)
 
     @staticmethod
@@ -219,7 +219,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     def test_legacy(self) -> None:
         """The legacy version should reproduce the earlier PTPlot version."""
         spectrum = GH21dbpl.cached(
-            T_star=100, g_star=100, v_wall=0.7, alpha=0.2, r_star=0.1, zb=2.0, zp=20., legacy=True
+            T_star=100, g_star=100, v_wall=0.7, alpha_n=0.2, r_star=0.1, zb=2.0, zp=20., legacy=True
         )
         assert spectrum.power_spectrum(np.array([1e-4, 1e-3, 1e-2]))[0] == pytest.approx(
             [8.698178327992318e-12, 2.0494010535202413e-11, 1.2769992262503812e-14], rel=1e-12
@@ -248,7 +248,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         alpha_ns = np.array([0.05, 0.1, 0.2])
         params = GH21dbplParams.compute(v_walls=v_walls, alpha_ns=alpha_ns, r_star=0.1, T_star=100, g_star=100)
         assert params.omega_p0_h2.shape == (alpha_ns.size, v_walls.size)
-        spectrum = GH21dbpl(v_wall=0.7, alpha=0.1, r_star=0.1, T_star=100, g_star=100)
+        spectrum = GH21dbpl(v_wall=0.7, alpha_n=0.1, r_star=0.1, T_star=100, g_star=100)
         assert params.omega_p0_h2[1, 1] == pytest.approx(spectrum.omega_peak_h2(), rel=1e-14)
         assert params.omega_p0[1, 1] == pytest.approx(spectrum.omega_peak_h2() / H**2, rel=1e-14)
         assert params.f_p0[1, 1] == pytest.approx(spectrum.f_peak(), rel=1e-14)
@@ -290,9 +290,9 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         whereas by default it gets the value of the nearest data point.
         """
         for v_wall, alpha_n, ref in ((0.6, 0.1, 1.1193362973), (0.85, 0.3, 0.7019962364), (0.4, 0.01, 0.559299)):
-            spectrum = GH21dbpl(v_wall=v_wall, alpha=alpha_n, r_star=0.1)
+            spectrum = GH21dbpl(v_wall=v_wall, alpha_n=alpha_n, r_star=0.1)
             assert spectrum.suppression_factor == pytest.approx(ref, rel=1e-9)
-        spectrum = GH21dbpl(v_wall=0.4, alpha=0.01, r_star=0.1, suppression_method=SuppressionMethod.EXT_FILL)
+        spectrum = GH21dbpl(v_wall=0.4, alpha_n=0.01, r_star=0.1, suppression_method=SuppressionMethod.EXT_FILL)
         assert spectrum.suppression_factor == pytest.approx(0.497138, rel=1e-9)
 
     @staticmethod
@@ -301,9 +301,9 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
 
         $\Omega_{p,0}$ should be proportional to $\Sigma$.
         """
-        spectrum = GH21dbpl(v_wall=0.6, alpha=0.1, r_star=0.1)
+        spectrum = GH21dbpl(v_wall=0.6, alpha_n=0.1, r_star=0.1)
         spectrum_pttools = GH21dbpl(
-            v_wall=0.6, alpha=0.1, r_star=0.1,
+            v_wall=0.6, alpha_n=0.1, r_star=0.1,
             suppression=DEFAULT_SUPPRESSION, suppression_method=SuppressionMethod.EXT_CONSTANT
         )
         assert spectrum_pttools.suppression_factor == pytest.approx(
@@ -321,7 +321,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
         with warnings.catch_warnings():
             warnings.simplefilter("error", UserWarning)
             spectrum = GH21dbpl(v_wall=0.95, ubarf=0.9, r_star=0.1)
-        assert np.isnan(spectrum.alpha)
+        assert np.isnan(spectrum.alpha_n)
         assert all(np.isnan((spectrum.omega_p_hat, spectrum.suppression_factor, spectrum.zp, spectrum.zb, spectrum.b)))
         omgw0_h2, snr = spectrum.power_spectrum(np.logspace(-5, -1, 10))
         assert np.all(np.isnan(omgw0_h2))
@@ -330,7 +330,7 @@ class DBPL2021Test(PowerSpectrumBaseCase2020[GH21dbpl], unittest.TestCase):
     def test_requires_v_wall(self) -> None:
         r"""The SSM fit requires $v_{\text{wall}}$."""
         with pytest.raises(ValueError, match="requires v_wall"):
-            GH21dbpl(alpha=0.1, r_star=0.1)
+            GH21dbpl(alpha_n=0.1, r_star=0.1)
 
 
 @unittest.skipUnless(HAVE_FISHER_FITS, FISHER_NOT_FOUND_MESSAGE)

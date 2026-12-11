@@ -9,11 +9,11 @@ i.e. the singlet scalar model and the $Z_2$-symmetric singlet scalar model.
 
 The engines are given the $v_\text{wall}$ and $\alpha_n$ of the simulation,
 and the $\beta/H_*$, $T_*$ and $g_*$ of the point of the model
-whose $\alpha$ is closest to the $\alpha_n$ of the simulation,
+whose $\alpha_n$ is closest to the $\alpha_n$ of the simulation,
 see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`.
 These $\alpha_n$ and $\beta/H_*$ are those of the triangles that highlight the simulations
 in the SNR figures of ``examples.snr.singlets``, see :py:meth:`ptplot.models.model.Model.lattice_point`.
-With ``--point-alpha``, the engines are instead given the $\alpha$ of the point,
+With ``--point-alpha``, the engines are instead given the $\alpha_n$ of the point,
 as in the earlier versions of this figure.
 The lattice spectra are drawn only if the data of the simulations is available,
 see :py:func:`pttools.lattice.chrw25.chrw25_data_dir`.
@@ -87,7 +87,7 @@ def main(
     :param nucleation_suppression: Whether to compute the $r_*$ of the lattice spectra with exponential nucleation,
         which includes the thermal suppression of nucleation, instead of the nucleation type of the simulations,
         see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`
-    :param point_alpha: Whether to give the engines the $\alpha$ of the points instead of the $\alpha_n$
+    :param point_alpha: Whether to give the engines the $\alpha_n$ of the points instead of the $\alpha_n$
         of the simulations
     :param J_versions: Versions of the combined lifetime factor $J$ of GH21dbpl, for each of which
         the figures are drawn

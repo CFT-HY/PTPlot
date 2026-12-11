@@ -45,7 +45,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             self,
             # Primary parameters
             v_wall: float | None = None,
-            alpha: float | None = None,
+            alpha_n: float | None = None,
             beta_tilde: float | None = None,
             ubarf: float | None = None,
             r_star: float | None = None,
@@ -70,7 +70,7 @@ class PowerSpectrumSSM(PowerSpectrum):
         :param model: Equation of state model of PTtools.
             Defaults to that of the fluid shell if one is given, and otherwise to the bag model.
         :param bubble: Precomputed fluid shell, e.g. for reusing it for multiple spectra.
-            It must have the same $v_\text{wall}$, $\alpha$ and model as this spectrum.
+            It must have the same $v_\text{wall}$, $\alpha_n$ and model as this spectrum.
             If not given, it is computed from these.
         :param z: $z = k R_*$ array. If given, the PTtools spectrum is computed for it immediately,
             and stored as :py:attr:`precomputed`. :py:meth:`power_spectrum` then interpolates it
@@ -103,7 +103,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             elif precomputed.bubble is not bubble:
                 raise ValueError("The precomputed spectrum must have the same fluid shell as the power spectrum.")
         # These are stored so that with_params() can give the same parameters to the new spectrum.
-        self._alpha_given: float | None = alpha
+        self._alpha_given: float | None = alpha_n
         self._ubarf_given: float | None = ubarf
         self._legacy_nucleation_cs_max: bool = legacy_nucleation_cs_max
         if model is None:
@@ -113,8 +113,8 @@ class PowerSpectrumSSM(PowerSpectrum):
         self.model: Model = model
         # Compute the bubble early if possible so that it can be used for nucleation suppression.
         self._bubble: Bubble | None = bubble if bubble is not None \
-            else None if v_wall is None or alpha is None \
-            else Bubble(model=model, v_wall=v_wall, alpha_n=alpha)
+            else None if v_wall is None or alpha_n is None \
+            else Bubble(model=model, v_wall=v_wall, alpha_n=alpha_n)
         super().__init__(
             beta_tilde=beta_tilde,
             T_star=T_star,
@@ -122,7 +122,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             v_wall=v_wall,
             # cs=TODO
             adiabatic_index=adiabatic_index,
-            alpha=alpha,
+            alpha_n=alpha_n,
             f_star0_factor=f_star0_factor,
             nu_gdh2024=DEFAULT_NU_GDH2024 if self._bubble is None else self._bubble.nu_gdh2024,
             r_star=r_star,
@@ -133,14 +133,14 @@ class PowerSpectrumSSM(PowerSpectrum):
         if self.v_wall is None or np.isnan(self.v_wall):
             raise ValueError(f"Sound Shell Model requires v_wall to be set. Got v_wall={v_wall}.")
         if bubble is not None and not (
-                np.isclose(bubble.v_wall, self.v_wall) and np.isclose(bubble.alpha_n, self.alpha)):
+                np.isclose(bubble.v_wall, self.v_wall) and np.isclose(bubble.alpha_n, self.alpha_n)):
             raise ValueError(
                 "The fluid shell must have the same v_wall and alpha as the power spectrum. "
-                f"Got v_wall={self.v_wall}, alpha={self.alpha} for the spectrum and "
+                f"Got v_wall={self.v_wall}, alpha={self.alpha_n} for the spectrum and "
                 f"v_wall={bubble.v_wall}, alpha_n={bubble.alpha_n} for the fluid shell."
             )
 
-        self.bubble: Bubble = Bubble(model=self.model, v_wall=self.v_wall, alpha_n=self.alpha) \
+        self.bubble: Bubble = Bubble(model=self.model, v_wall=self.v_wall, alpha_n=self.alpha_n) \
             if self._bubble is None else self._bubble
         #: The PTtools spectrum computed by the last successful call of :py:meth:`power_spectrum`
         self.spectrum: Spectrum | None = None
@@ -369,7 +369,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             r_star = self.r_star_given
         return type(self)(
             v_wall=self.v_wall,
-            alpha=self._alpha_given,
+            alpha_n=self._alpha_given,
             beta_tilde=beta_tilde,
             ubarf=self._ubarf_given,
             r_star=r_star,
@@ -399,20 +399,20 @@ class PowerSpectrumSSM(PowerSpectrum):
 
     def validate_alpha_ubarf(
             self,
-            alpha: float | None,
+            alpha_n: float | None,
             ubarf: float | None,
             v_wall: float | None,
             adiabatic_index: float,
             cs: float,
             v_cj: float | None = None,
             model: Model | None = None) -> tuple[float, float]:
-        r"""Validate $\alpha$ and $\bar{U}_\text{f}$ with the equation of state model of this spectrum.
+        r"""Validate $\alpha_n$ and $\bar{U}_\text{f}$ with the equation of state model of this spectrum.
 
         The parameters are those of :py:meth:`PowerSpectrum.validate_alpha_ubarf_static`,
         and the model defaults to that of this spectrum.
         """
         return super().validate_alpha_ubarf(
-            alpha=alpha,
+            alpha_n=alpha_n,
             ubarf=ubarf,
             v_wall=v_wall,
             adiabatic_index=adiabatic_index,
