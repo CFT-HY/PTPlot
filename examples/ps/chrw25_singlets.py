@@ -79,7 +79,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 def main(
         coswg24bpl: bool = False,
         nucleation_suppression: bool = False,
-        point_alpha: bool = False,
+        point_alpha_n: bool = False,
         J_versions: Iterable[JVersion] = tuple(JVersion)) -> dict[str, Figure]:
     r"""Compare the spectra of the lattice simulations to those of the engines at the points of the singlet models.
 
@@ -87,7 +87,7 @@ def main(
     :param nucleation_suppression: Whether to compute the $r_*$ of the lattice spectra with exponential nucleation,
         which includes the thermal suppression of nucleation, instead of the nucleation type of the simulations,
         see :py:func:`ptplot.science.plot.lattice.lattice_comparison_at_point`
-    :param point_alpha: Whether to give the engines the $\alpha_n$ of the points instead of the $\alpha_n$
+    :param point_alpha_n: Whether to give the engines the $\alpha_n$ of the points instead of the $\alpha_n$
         of the simulations
     :param J_versions: Versions of the combined lifetime factor $J$ of GH21dbpl, for each of which
         the figures are drawn
@@ -106,7 +106,7 @@ def main(
             suffix = "" if J_version == GH21DBPL_J_VERSION else f"_J_{J_version}"
             for name, comparison in lattice_comparisons(
                     model, runs, engines=engines, references=references,
-                    nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None, point_alpha=point_alpha,
+                    nuc_type=NucType.EXPONENTIAL if nucleation_suppression else None, point_alpha_n=point_alpha_n,
                     engine_kwargs={Engine.GH21dbpl: {"J_version": J_version}}).items():
                 fig_name = f"chrw25_{name}_ps{suffix}"
                 with log_exceptions(logger, "Failed to plot %s for %s", fig_name, model.name):
@@ -130,11 +130,11 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--point-alpha", action="store_true",
-        help="give the engines the alpha of the points instead of the alpha_n of the simulations"
+        help="give the engines the alpha_n of the points instead of the alpha_n of the simulations"
     )
     args = parser.parse_args()
     save_and_show_figs(main(
         coswg24bpl=args.coswg24bpl,
         nucleation_suppression=args.nucleation_suppression,
-        point_alpha=args.point_alpha
+        point_alpha_n=args.point_alpha
     ))

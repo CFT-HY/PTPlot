@@ -195,7 +195,10 @@ class Model(models.Model):
         :return: The closest point
         :raises ValueError: If the model has no points
         """
-        point = self.points.annotate(alpha_diff=Abs(F("alpha_n") - alpha_n)).order_by("alpha_diff", "number").first()
+        point = self.points \
+            .annotate(alpha_n_diff=Abs(F("alpha_n") - alpha_n)) \
+            .order_by("alpha_n_diff", "number") \
+            .first()
         if point is None:
             raise ValueError(f"The model {self.name} has no points.")
         return point
@@ -212,7 +215,7 @@ class Model(models.Model):
         :raises ValueError: If the model has no points
         """
         return Point(
-            alpha=run.alpha_n,
+            alpha_n=run.alpha_n,
             beta_tilde=self.closest_point(run.alpha_n).beta_tilde,
             v_wall=run.v_wall,
         )
@@ -468,14 +471,14 @@ class Model(models.Model):
             If False, all the points of the model are a single set, see :py:meth:`point_data_by_field`.
         :return: SNR grid
         """
-        v_wall_points, alpha, beta_tilde, _, _, labels, titles = \
+        v_wall_points, alpha_n, beta_tilde, _, _, labels, titles = \
             self.point_data_by_field_and_scenario() if by_scenario else self.point_data_by_field()
         return SNRGridAlphaBeta(
             T_star=self.T_star if T_star is None else T_star,
             g_star=self.g_star if g_star is None else g_star,
             v_wall=self.v_wall if v_wall is None else v_wall,
             noise=noise,
-            alpha_points=alpha,
+            alpha_n_points=alpha_n,
             beta_tilde_points=beta_tilde,
             v_wall_points=v_wall_points,
             labels_points=labels,
@@ -526,14 +529,14 @@ class Model(models.Model):
             If False, all the points of the model are a single set, see :py:meth:`point_data_by_field`.
         :return: SNR grid
         """
-        v_wall_points, alpha, beta_tilde, _, _, labels, titles = \
+        v_wall_points, alpha_n, beta_tilde, _, _, labels, titles = \
             self.point_data_by_field_and_scenario() if by_scenario else self.point_data_by_field()
         return SNRGridUbarfRStar(
             v_wall=self.v_wall if v_wall is None else v_wall,
             T_star=self.T_star if T_star is None else T_star,
             g_star=self.g_star if g_star is None else g_star,
             noise=noise,
-            alpha_points=alpha,
+            alpha_n_points=alpha_n,
             beta_tilde_points=beta_tilde,
             v_wall_points=v_wall_points,
             labels_points=labels,
@@ -608,9 +611,9 @@ class Model(models.Model):
         :param max_workers: Maximum number of worker processes or threads
         :return: SNR values [point, engine], see :py:func:`ptplot.science.snr.points.snr_points`
         """
-        v_wall, alpha, beta_tilde, T_star, g_star, _, _ = self.point_data_by_field()
+        v_wall, alpha_n, beta_tilde, T_star, g_star, _, _ = self.point_data_by_field()
         return snr_points(
-            v_wall=v_wall, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star,
+            v_wall=v_wall, alpha_n=alpha_n, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star,
             engines=list(Engine) if engines is None else engines,
             noise=noise,
             legacy_nucleation_cs_max=legacy_nucleation_cs_max,

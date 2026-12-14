@@ -26,7 +26,7 @@ def multiple(request: HttpRequest) -> HttpResponse:
             # usetex = form.cleaned_data["usetex"]
 
             table_lines = form.cleaned_data["table"].splitlines()
-            alphas = []
+            alpha_ns = []
             beta_tildes = []
             labels = []
 
@@ -40,7 +40,7 @@ def multiple(request: HttpRequest) -> HttpResponse:
                 read_lines += 1
 
                 bits = line.split(",")
-                alphas.append(float(bits[0]))
+                alpha_ns.append(float(bits[0]))
                 beta_tildes.append(float(bits[1]))
                 with contextlib.suppress(IndexError):
                     labels.append(bits[2].strip())
@@ -52,7 +52,7 @@ def multiple(request: HttpRequest) -> HttpResponse:
                     v_wall=form.cleaned_data["v_wall"],
                     T_star=form.cleaned_data["T_star"],
                     g_star=form.cleaned_data["g_star"],
-                    alpha_points=alphas,
+                    alpha_n_points=alpha_ns,
                     beta_tilde_points=beta_tildes,
                     v_wall_points=form.cleaned_data["v_wall"],
                     labels_points=label_list_final,
@@ -95,7 +95,7 @@ def single(request: HttpRequest) -> HttpResponse:
         "form": form,
         "querystring": querystring,
         "v_wall": form.cleaned_data["v_wall"],
-        "alpha": form.cleaned_data["alpha"],
+        "alpha_n": form.cleaned_data["alpha_n"],
         "beta_tilde": form.cleaned_data["beta_tilde"],
         "T_star": form.cleaned_data["T_star"],
         "g_star": form.cleaned_data["g_star"],

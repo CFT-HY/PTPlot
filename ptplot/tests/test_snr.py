@@ -34,7 +34,7 @@ class SNRTest(TestCase):
         SNRFigureAlphaBeta(
             grid=SNRGridAlphaBeta(
                 T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
-                alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+                alpha_n_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
                 v_wall_points=const.DEFAULT_V_WALL
             )
         ).matplotlib()
@@ -45,7 +45,7 @@ class SNRTest(TestCase):
         axes = GridAxes(size=4, alpha_n_min=0.05, beta_tilde_max=1000., ubarf_max=0.5, r_star_min=1e-3)
         kwargs = {
             "T_star": const.DEFAULT_T_STAR, "g_star": const.DEFAULT_G_STAR, "v_wall": const.DEFAULT_V_WALL,
-            "alpha_points": const.DEFAULT_ALPHA_N, "beta_tilde_points": const.DEFAULT_BETA_TILDE,
+            "alpha_n_points": const.DEFAULT_ALPHA_N, "beta_tilde_points": const.DEFAULT_BETA_TILDE,
             "axes": axes, "log_progress_percentage": None
         }
         grid = SNRGridAlphaBeta(**kwargs)
@@ -136,7 +136,7 @@ class SNRTest(TestCase):
         model = ConstCSModel.cached(css2=0.25, csb2=0.3)
         grid = SNRGridUbarfRStar(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=0.5,
-            alpha_points=0.2, beta_tilde_points=100.,
+            alpha_n_points=0.2, beta_tilde_points=100.,
             ubarf=np.array([0.05, 0.3, 0.5, 1.]), r_star=np.array([0.01, 0.1]),
             engine=Engine.SSM, model=model, log_progress_percentage=None, ssm_settings=TEST_SSM_SETTINGS
         )
@@ -222,7 +222,7 @@ class SNRTest(TestCase):
         SNRFigureUbarfRStar(
             grid=SNRGridUbarfRStar(
                 T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
-                alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+                alpha_n_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
                 v_wall_points=const.DEFAULT_V_WALL
             )
         ).matplotlib()
@@ -233,7 +233,7 @@ class SNRTest(TestCase):
         return SNRGridAlphaBeta(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
             alpha_n=np.array([0.1, 1.]), beta_tilde=np.array([100., 1000.]),
-            alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+            alpha_n_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
             v_wall_points=const.DEFAULT_V_WALL,
             name=name
         )
@@ -324,7 +324,7 @@ class SNRTest(TestCase):
         grid2 = SNRGridAlphaBeta(
             T_star=const.DEFAULT_T_STAR, g_star=const.DEFAULT_G_STAR, v_wall=const.DEFAULT_V_WALL,
             alpha_n=np.array([0.1, 2.]), beta_tilde=np.array([100., 1000.]),
-            alpha_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
+            alpha_n_points=const.DEFAULT_ALPHA_N, beta_tilde_points=const.DEFAULT_BETA_TILDE,
             v_wall_points=const.DEFAULT_V_WALL
         )
         with pytest.raises(ValueError, match="same ranges"):

@@ -11,7 +11,7 @@ from ptplot.tests.const import FAST_DATA, GRID_AXES_DATA, SSM_SETTINGS_DATA
 from ptplot.tests.views.base import ViewTestCase
 
 #: Query data for the SSM with the sound speeds of the constant sound speed model
-SOUND_SPEEDS: dict[str, tp.Any] = {"engine": Engine.SSM, "alpha": 0.2, "css2": "1/4", "csb2": 0.3}
+SOUND_SPEEDS: dict[str, tp.Any] = {"engine": Engine.SSM, "alpha_n": 0.2, "css2": "1/4", "csb2": 0.3}
 
 
 class FormViewTest(ViewTestCase):
@@ -56,12 +56,12 @@ class FormViewTest(ViewTestCase):
     def test_bubble_v(self) -> None:
         """The fluid velocity profile view should return a valid status code, also with the sound speeds."""
         check_view(self, "bubble_v", form=self.form)
-        check_view(self, "bubble_v", form=self.form, data={"alpha": 0.2, "css2": 0.25, "csb2": 0.3})
+        check_view(self, "bubble_v", form=self.form, data={"alpha_n": 0.2, "css2": 0.25, "csb2": 0.3})
 
     def test_csv_sound_speeds(self) -> None:
         """The sound speeds should change the SSM spectrum."""
         url = reverse("csv")
-        data = self.form_data(engine=Engine.SSM, alpha=0.2, **SSM_SETTINGS_DATA)
+        data = self.form_data(engine=Engine.SSM, alpha_n=0.2, **SSM_SETTINGS_DATA)
         assert self.csv_content(url, data) != self.csv_content(url, {**data, "css2": 0.25, "csb2": 0.3})
 
     def test_single_invalid_sound_speeds(self) -> None:
@@ -74,7 +74,7 @@ class FormViewTest(ViewTestCase):
     def test_bubble_w(self) -> None:
         """The enthalpy profile view should return a valid status code, also with the sound speeds."""
         check_view(self, "bubble_w", form=self.form)
-        check_view(self, "bubble_w", form=self.form, data={"alpha": 0.2, "css2": 0.25, "csb2": 0.3})
+        check_view(self, "bubble_w", form=self.form, data={"alpha_n": 0.2, "css2": 0.25, "csb2": 0.3})
 
     def test_multiple(self) -> None:
         """The multiple points form is submitted with POST."""
@@ -141,7 +141,7 @@ class FormViewTest(ViewTestCase):
         """The SNR views should accept the size and the limits of the axes."""
         data = {
             **GRID_AXES_DATA,
-            "alpha_min": 0.05, "alpha_max": 0.5, "beta_tilde_min": 10, "beta_tilde_max": 1000,
+            "alpha_n_min": 0.05, "alpha_n_max": 0.5, "beta_tilde_min": 10, "beta_tilde_max": 1000,
             "ubarf_min": 0.05, "ubarf_max": 0.5, "r_star_min": 1e-3, "r_star_max": 0.1
         }
         for view in ("snr_alpha_beta", "snr_ubarf_rstar"):

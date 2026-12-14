@@ -12,7 +12,7 @@ from pttools.ssm.const import DEFAULT_N_T, DEFAULT_N_Z_LOOKUP
 from pttools.ssm.settings import SSMSettings
 
 from ptplot.forms.fields import (
-    AlphaField,
+    AlphaNField,
     BetaTildeField,
     CSB2Field,
     CSS2Field,
@@ -105,7 +105,7 @@ class PTPlotForm(NoiseFormMixin, NucleationFormMixin):
     """Form for the arguments of a single point."""
 
     v_wall = VWallField()
-    alpha = AlphaField()
+    alpha_n = AlphaNField()
     beta_tilde = BetaTildeField()
     T_star = TStarField()
     g_star = GStarField()
@@ -114,7 +114,7 @@ class PTPlotForm(NoiseFormMixin, NucleationFormMixin):
     engine = EngineField()
     # Keep the noise and nucleation fields of the mixins after the parameters of the point.
     field_order = [
-        "v_wall", "alpha", "beta_tilde", "T_star", "g_star", "css2", "csb2", "engine",
+        "v_wall", "alpha_n", "beta_tilde", "T_star", "g_star", "css2", "csb2", "engine",
         "obs_years", "noise_eb", "noise_gb", "legacy_nucleation_cs_max"
     ]
     #: Equation of state model, set by :py:meth:`clean`
@@ -149,11 +149,11 @@ class PTPlotForm(NoiseFormMixin, NucleationFormMixin):
                 self._model = ssm_model(css2=cleaned_data.get("css2"), csb2=cleaned_data.get("csb2"))
             except ValueError as exc:
                 raise ValidationError(f"Invalid sound speeds for the Sound Shell Model: {exc}") from exc
-            alpha = cleaned_data.get("alpha")
-            if alpha is not None and not self._model.alpha_n_min <= alpha <= self._model.alpha_n_max:
+            alpha_n = cleaned_data.get("alpha_n")
+            if alpha_n is not None and not self._model.alpha_n_min <= alpha_n <= self._model.alpha_n_max:
                 raise ValidationError(
-                    f"Invalid alpha={alpha} for the Sound Shell Model with these sound speeds. "
-                    f"Valid range: {self._model.alpha_n_min:.4g} <= alpha <= {self._model.alpha_n_max:.4g}"
+                    f"Invalid alpha_n={alpha_n} for the Sound Shell Model with these sound speeds. "
+                    f"Valid range: {self._model.alpha_n_min:.4g} <= alpha_n <= {self._model.alpha_n_max:.4g}"
                 )
         return cleaned_data
 
@@ -169,16 +169,16 @@ class GridAxesForm(Form):
     """
 
     #: Names of the axes and their default ranges, see :py:class:`ptplot.science.snr.grid.GridAxes`
-    AXES: tp.ClassVar[dict[str, tuple[str, np.ndarray]]] = {
-        "alpha": ("alpha_n", const.DEFAULT_ALPHA_N_RANGE),
-        "beta_tilde": ("beta_tilde", const.DEFAULT_BETA_TILDE_RANGE),
-        "ubarf": ("ubarf", const.DEFAULT_UBARF_RANGE),
-        "r_star": ("r_star", const.DEFAULT_R_STAR_RANGE),
+    AXES: tp.ClassVar[dict[str, np.ndarray]] = {
+        "alpha_n": const.DEFAULT_ALPHA_N_RANGE,
+        "beta_tilde": const.DEFAULT_BETA_TILDE_RANGE,
+        "ubarf": const.DEFAULT_UBARF_RANGE,
+        "r_star": const.DEFAULT_R_STAR_RANGE,
     }
 
     grid_size = IntegerField(required=False, min_value=2, max_value=const.DEFAULT_GRID_SIZE)
-    alpha_min = FloatField(required=False, min_value=0)
-    alpha_max = FloatField(required=False, min_value=0)
+    alpha_n_min = FloatField(required=False, min_value=0)
+    alpha_n_max = FloatField(required=False, min_value=0)
     beta_tilde_min = FloatField(required=False, min_value=0)
     beta_tilde_max = FloatField(required=False, min_value=0)
     ubarf_min = FloatField(required=False, min_value=0)
@@ -193,8 +193,8 @@ class GridAxesForm(Form):
         return GridAxes(
             size=const.DEFAULT_GRID_SIZE if size is None else size,
             **{
-                f"{name}_{end}": self.cleaned_data[f"{field}_{end}"]
-                for field, (name, _) in self.AXES.items()
+                f"{name}_{end}": self.cleaned_data[f"{name}_{end}"]
+                for name in self.AXES
                 for end in ("min", "max")
             }
         )
@@ -209,16 +209,16 @@ class GridAxesForm(Form):
         :raises ValidationError: If a range would not be positive and increasing
         """
         cleaned_data = tp.cast(dict[str, tp.Any], super().clean())
-        for field, (_, default) in self.AXES.items():
-            range_min = cleaned_data.get(f"{field}_min")
-            range_max = cleaned_data.get(f"{field}_max")
+        for name, default in self.AXES.items():
+            range_min = cleaned_data.get(f"{name}_min")
+            range_max = cleaned_data.get(f"{name}_max")
             if range_min is not None and range_min <= 0:
-                raise ValidationError(f"{field}_min must be positive. Got: {range_min}")
+                raise ValidationError(f"{name}_min must be positive. Got: {range_min}")
             start = default[0] if range_min is None else range_min
             stop = default[-1] if range_max is None else range_max
             if not start < stop:
                 raise ValidationError(
-                    f"The range of {field} must be increasing. Got: {field}_min={range_min}, {field}_max={range_max}, "
+                    f"The range of {name} must be increasing. Got: {name}_min={range_min}, {name}_max={range_max}, "
                     f"default range: {default[0]:.4g} - {default[-1]:.4g}"
                 )
         return cleaned_data
@@ -233,7 +233,7 @@ class MultipleForm(NoiseFormMixin, NucleationFormMixin):
     table = CharField(
         label="Input table",
         widget=Textarea,
-        initial="#alpha_theta,BetaOverH,label"
+        initial="#alpha_n,BetaOverH,label"
     )
     engine = EngineField()
     # Keep the noise and nucleation fields of the mixins after the parameters of the points.
@@ -247,7 +247,7 @@ class ParameterChoiceForm(Form):
 
     underlying_model: ModelField
     v_wall: VWallField
-    alpha: AlphaField
+    alpha_n: AlphaNField
     beta_tilde: BetaTildeField
 
     def __init__(self) -> None:
@@ -265,7 +265,7 @@ class ParameterChoiceForm(Form):
 
             self.v_wall = VWallField()
             # tstar = TStarField()
-            self.alpha = AlphaField()
+            self.alpha_n = AlphaNField()
             self.beta_tilde = BetaTildeField()
 
 

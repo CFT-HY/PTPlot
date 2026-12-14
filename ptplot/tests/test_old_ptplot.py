@@ -135,7 +135,7 @@ class OldPTPlotUbarfRStarTest(TestCase):
         for legacy in (True, False):
             grid = SNRGridUbarfRStar(
                 v_wall=v_wall, T_star=T_STAR, g_star=G_STAR,
-                alpha_points=alpha, beta_tilde_points=beta_tilde, v_wall_points=np.full_like(alpha, v_wall),
+                alpha_n_points=alpha, beta_tilde_points=beta_tilde, v_wall_points=np.full_like(alpha, v_wall),
                 ubarf=const.DEFAULT_UBARF_RANGE, r_star=const.DEFAULT_R_STAR_RANGE,
                 noise=exact_noise(), engine=Engine.CosWG20bpl, log_progress_percentage=None,
                 legacy_nucleation_cs_max=legacy

@@ -17,7 +17,7 @@ from ptplot.science.spectrum.ssm import BAG, PowerSpectrumSSM
 from ptplot.tests.const import TEST_SSM_SETTINGS
 from ptplot.tests.spectrum.base import PowerSpectrumBaseCase
 from ptplot.tests.spectrum.ssm.common import (
-    ALPHA,
+    ALPHA_N,
     F_STAR0_FACTOR,
     REFERENCE,
     V_WALLS,
@@ -58,7 +58,7 @@ class SSMTest(PowerSpectrumBaseCase[PowerSpectrumSSM], unittest.TestCase):
         noise = noise_curve()
         for v_wall in V_WALLS:
             with self.subTest(v_wall=v_wall):
-                bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA)
+                bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA_N)
                 given = spectrum(v_wall, bubble=bubble, settings=TEST_SSM_SETTINGS)
                 computed = spectrum(v_wall, settings=TEST_SSM_SETTINGS)
                 assert given.bubble is bubble
@@ -117,8 +117,8 @@ class SSMTest(PowerSpectrumBaseCase[PowerSpectrumSSM], unittest.TestCase):
     @staticmethod
     def test_bubble_mismatch() -> None:
         """A fluid shell that does not match the parameters of the spectrum should be rejected."""
-        bubble = Bubble.cached(model=BAG, v_wall=0.3, alpha_n=ALPHA)
-        with pytest.raises(ValueError, match="same v_wall and alpha"):
+        bubble = Bubble.cached(model=BAG, v_wall=0.3, alpha_n=ALPHA_N)
+        with pytest.raises(ValueError, match="same v_wall and alpha_n"):
             spectrum(0.9, bubble=bubble)
         with pytest.raises(ValueError, match="same model"):
             spectrum(0.3, bubble=bubble, model=BagModel(alpha_n_min=0.0001))

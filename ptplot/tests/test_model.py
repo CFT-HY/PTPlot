@@ -58,16 +58,16 @@ class ModelTest(TestCase):
             number: Scenario.objects.create(model=cls.model, number=number, name=f"Scenario {number}")
             for number in (1, 2)
         }
-        for number, alpha, beta_tilde, T_star, scenario in POINTS:
+        for number, alpha_n, beta_tilde, T_star, scenario in POINTS:
             ParameterChoice.objects.create(
-                model=cls.model, number=number, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star,
+                model=cls.model, number=number, alpha_n=alpha_n, beta_tilde=beta_tilde, T_star=T_star,
                 scenario=scenarios[scenario]
             )
 
     def test_closest_point(self) -> None:
         r"""The point whose $\alpha_n$ is closest to the given value should be found."""
-        for alpha, number in ((0.31, 1), (0.0, 2), (0.14, 2), (0.16, 4), (0.45, 3), (10., 3)):
-            assert self.model.closest_point(alpha).number == number
+        for alpha_n, number in ((0.31, 1), (0.0, 2), (0.14, 2), (0.16, 4), (0.45, 3), (10., 3)):
+            assert self.model.closest_point(alpha_n).number == number
 
     def test_closest_point_tie(self) -> None:
         """Of equally close points, the one with the smallest number should be returned."""
@@ -89,18 +89,18 @@ class ModelTest(TestCase):
         and the $\beta/H_*$ of the closest points.
         """  # noqa: D205
         assert self.model.lattice_points(LATTICE_RUNS) == {
-            "Weak": Point(alpha=0.28, beta_tilde=100, v_wall=0.5),
-            "Other run": Point(alpha=0.19, beta_tilde=20, v_wall=0.6),
+            "Weak": Point(alpha_n=0.28, beta_tilde=100, v_wall=0.5),
+            "Other run": Point(alpha_n=0.19, beta_tilde=20, v_wall=0.6),
         }
         with pytest.raises(ValueError, match="no points"):
             self.empty_model.lattice_point(LATTICE_RUNS[0])
 
     def test_point_index(self) -> None:
         """The index should be that of the point in the arrays of the points of the model."""
-        _, alpha, *_ = self.model.point_data_by_field()
-        for number, point_alpha, *_ in POINTS:
+        _, alpha_n, *_ = self.model.point_data_by_field()
+        for number, point_alpha_n, *_ in POINTS:
             point = ParameterChoice.objects.get(model=self.model, number=number)
-            assert alpha[self.model.point_index(point)] == point_alpha
+            assert alpha_n[self.model.point_index(point)] == point_alpha_n
 
     def test_point_index_other_model(self) -> None:
         """The points of other models should not be found."""
@@ -124,11 +124,11 @@ class ModelTest(TestCase):
         axes = GridAxes(size=TEST_GRID_SIZE)
         grid = self.model.snr_grid_alpha_beta(axes=axes)
         assert grid.titles == ["Scenario 1", "Scenario 2"]
-        np.testing.assert_array_equal(grid.alpha_points, [[0.1, 0.2], [0.3, 0.5]])
+        np.testing.assert_array_equal(grid.alpha_n_points, [[0.1, 0.2], [0.3, 0.5]])
 
         grid_flat = self.model.snr_grid_alpha_beta(axes=axes, by_scenario=False)
         assert grid_flat.titles == self.model.name
-        np.testing.assert_array_equal(grid_flat.alpha_points, [0.3, 0.1, 0.5, 0.2])
+        np.testing.assert_array_equal(grid_flat.alpha_n_points, [0.3, 0.1, 0.5, 0.2])
 
         grid_ur = self.model.snr_grid_ubarf_rstar(axes=axes, by_scenario=False)
         assert grid_ur.titles == self.model.name
@@ -140,7 +140,7 @@ class ModelTest(TestCase):
         axes = GridAxes(size=TEST_GRID_SIZE)
         highlights = {
             "Highlight": self.model.closest_point(0.5),
-            "Lattice": Point(alpha=0.4, beta_tilde=20, v_wall=0.5),
+            "Lattice": Point(alpha_n=0.4, beta_tilde=20, v_wall=0.5),
         }
         grids_ab = {
             engine: self.model.snr_grid_alpha_beta(engine=engine, axes=axes, by_scenario=False)

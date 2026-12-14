@@ -118,8 +118,8 @@ def test_figure_title_alpha() -> None:
     r"""The title should contain $\alpha_n$ only if requested."""
     p = point()
     assert r"\alpha_n" in p.title
-    assert p.figure_title(alpha=False) == p.title.replace(r"$\alpha_n = 0.1$, ", "")
-    assert r"\alpha" not in p.figure_title(alpha=False, v_wall=False)
+    assert p.figure_title(alpha_n=False) == p.title.replace(r"$\alpha_n = 0.1$, ", "")
+    assert r"\alpha" not in p.figure_title(alpha_n=False, v_wall=False)
 
 
 class PointBaseTest(TestCase):
@@ -132,10 +132,10 @@ class PointBaseTest(TestCase):
         """  # noqa: D205
         param_choice = point()
         assert param_choice.v_wall_value == param_choice.model.v_wall
-        ref = Point(alpha=0.1, beta_tilde=100, v_wall=param_choice.model.v_wall)
+        ref = Point(alpha_n=0.1, beta_tilde=100, v_wall=param_choice.model.v_wall)
         assert param_choice.ubarf() == ref.ubarf()
         assert param_choice.r_star() == ref.r_star()
         param_choice.v_wall = 0.5
-        ref = Point(alpha=0.1, beta_tilde=100, v_wall=0.5)
+        ref = Point(alpha_n=0.1, beta_tilde=100, v_wall=0.5)
         assert param_choice.ubarf() == ref.ubarf()
         assert param_choice.r_star(legacy_nucleation_cs_max=True) == ref.r_star(legacy_nucleation_cs_max=True)

@@ -33,10 +33,10 @@ class AsymmetricBPL2024(CosWG24bpl):
 
 
 def spectrum(
-        alpha: float = 10., beta_tilde: float = 100.,
+        alpha_n: float = 10., beta_tilde: float = 100.,
         cls: type[CosWG24bpl] = CosWG24bpl) -> CosWG24bpl:
     """Create a BPL2024 spectrum with $T_* = 100$ GeV and $g_* = 100$."""
-    return cls.cached(T_star=100, g_star=100, v_wall=0.95, alpha_n=alpha, beta_tilde=beta_tilde)
+    return cls.cached(T_star=100, g_star=100, v_wall=0.95, alpha_n=alpha_n, beta_tilde=beta_tilde)
 
 
 def test_peak() -> None:
@@ -46,7 +46,7 @@ def test_peak() -> None:
 
 def test_omega_p() -> None:
     r"""$h^2 \Omega_p = h^2 F_{\text{gw},0} A_{\text{str}} \tilde{K}^2 (H_*/\beta)^2$, eq. 2.7."""
-    spec = spectrum(alpha=10, beta_tilde=100)
+    spec = spectrum(alpha_n=10, beta_tilde=100)
     k_tilde = 10 / 11
     assert spec.K_tilde == pytest.approx(k_tilde)
     assert spec.omega_p_h2() == pytest.approx(spec.F_gw0_h2() * 0.05 * k_tilde**2 / 100**2, rel=1e-12)

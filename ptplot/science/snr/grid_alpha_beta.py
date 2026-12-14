@@ -22,9 +22,9 @@ class SNRGridAlphaBeta(SNRGrid):
 
     X_NAME = "alpha_n"
     Y_NAME = "beta/H*"
-    X_LABEL_LATEX = r"$\alpha$"
+    X_LABEL_LATEX = r"$\alpha_n$"
     Y_LABEL_LATEX = r"$\beta/H_*$"
-    X_LABEL_HTML = "α"
+    X_LABEL_HTML = "α<sub>n</sub>"
     Y_LABEL_HTML = "β/H<sub>*</sub>"
 
     def __init__(
@@ -32,7 +32,7 @@ class SNRGridAlphaBeta(SNRGrid):
             T_star: float,
             g_star: float,
             v_wall: float,
-            alpha_points: th.FloatOrArrOrList1D2D | None = None,
+            alpha_n_points: th.FloatOrArrOrList1D2D | None = None,
             beta_tilde_points: th.FloatOrArrOrList1D2D | None = None,
             v_wall_points: th.FloatOrArrOrList1D2D | None = None,
             labels_points: th.StrOrListOrNestedList | None = None,
@@ -58,7 +58,7 @@ class SNRGridAlphaBeta(SNRGrid):
         :param T_star: Temperature $T_*$ at which the GWs were produced
         :param g_star: Degrees of freedom $g_*$
         :param v_wall: Wall velocity $v_\text{wall}$
-        :param alpha_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
+        :param alpha_n_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
         :param beta_tilde_points: Inverse phase transition durations
             $\frac{\beta}{H}$[scenario, point] to be drawn on the grid
         :param v_wall_points: Wall velocities $v_\text{wall}$[scenario, point] of the points
@@ -86,10 +86,10 @@ class SNRGridAlphaBeta(SNRGrid):
         if axes is None:
             axes = GridAxes()
         if alpha_n is None:
-            if alpha_points is None:
-                raise ValueError("Provide either alpha_n or alpha_points.")
+            if alpha_n_points is None:
+                raise ValueError("Provide either alpha_n or alpha_n_points.")
             alpha_n = log_range(
-                alpha_points, const.DEFAULT_ALPHA_N_RANGE,
+                alpha_n_points, const.DEFAULT_ALPHA_N_RANGE,
                 size=axes.size, range_min=axes.alpha_n_min, range_max=axes.alpha_n_max
             )
         if beta_tilde is None:
@@ -106,7 +106,7 @@ class SNRGridAlphaBeta(SNRGrid):
             x=alpha_n,
             y=beta_tilde,
             T_star=T_star, g_star=g_star, v_wall=v_wall,
-            x_points=alpha_points, y_points=beta_tilde_points, labels_points=labels_points, titles=titles,
+            x_points=alpha_n_points, y_points=beta_tilde_points, labels_points=labels_points, titles=titles,
             noise=noise, adiabatic_index=adiabatic_index, f_star0_factor=f_star0_factor, engine=engine, model=model,
             name=name,
             log_progress_percentage=log_progress_percentage,
@@ -127,7 +127,7 @@ class SNRGridAlphaBeta(SNRGrid):
         return self.y
 
     @property
-    def alpha_points(self) -> th.FloatOrArrOrList1D2D | None:
+    def alpha_n_points(self) -> th.FloatOrArrOrList1D2D | None:
         r"""$\alpha_n$ values of the points to be drawn on the grid."""
         return self.x_points
 

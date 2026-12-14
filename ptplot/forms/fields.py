@@ -18,7 +18,7 @@ from ptplot.science.spectrum.engines import ENGINE_CHOICES
 __all__ = [
     "GEV_INPUT",
     "YEARS_INPUT",
-    "AlphaField",
+    "AlphaNField",
     "BetaTildeField",
     "CS2Field",
     "CSB2Field",
@@ -105,12 +105,12 @@ YEARS_INPUT: UnitInput = UnitInput(units="years")
 # Disabling localization for FloatField enables the use of NumberInput
 # https://docs.djangoproject.com/en/5.2/ref/forms/fields/#floatfield
 
-class AlphaField(forms.FloatField):
-    r"""Field for the phase transition strength $\alpha_\theta$."""
+class AlphaNField(forms.FloatField):
+    r"""Field for the phase transition strength $\alpha_n$."""
 
     def __init__(
             self,
-            label: str = r"Phase transition strength $\alpha_\theta$",
+            label: str = r"Phase transition strength $\alpha_n$",
             min_value: float = 0.,
             localize: bool = False,
             **kwargs: tp.Any):

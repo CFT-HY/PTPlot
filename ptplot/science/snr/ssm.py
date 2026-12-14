@@ -119,7 +119,7 @@ def snr_column_ssm(
     else:
         x_value = x
 
-    x_name = "ubarf" if ubarf_rstar else "alpha"
+    x_name = "ubarf" if ubarf_rstar else "alpha_n"
     y_name = "r_star" if ubarf_rstar else "beta_tilde"
     column = SNRColumn(
         snr=np.full(y.size, np.nan),

@@ -77,11 +77,11 @@ class LatticeFigureTest(TestCase):
         cls.model = Model.objects.create(
             name="Test model", slug="test_model", v_wall=0.95, T_star=100, g_star=100, has_scenarios=False
         )
-        for number, alpha in enumerate((0.1, 0.45, 0.7), start=1):
-            ParameterChoice.objects.create(model=cls.model, number=number, alpha_n=alpha, beta_tilde=100)
+        for number, alpha_n in enumerate((0.1, 0.45, 0.7), start=1):
+            ParameterChoice.objects.create(model=cls.model, number=number, alpha_n=alpha_n, beta_tilde=100)
 
     def test_lattice_figures(self) -> None:
-        """Each simulation should be compared at the point whose alpha is closest to that of the simulation."""
+        """Each simulation should be compared at the point whose alpha_n is closest to that of the simulation."""
         if not runs():
             pytest.skip("The data of the lattice simulations is not available.")
         figs = lattice_figures(self.model, runs(), engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS)
@@ -92,7 +92,7 @@ class LatticeFigureTest(TestCase):
             ax = fig.get_axes()[0]
             assert ax.get_ylim() == pytest.approx(YLIM)
             # The engines have the alpha_n of the simulation, which is in the label of the run.
-            assert point.figure_title(v_wall=False, alpha=False) in ax.get_title()
+            assert point.figure_title(v_wall=False, alpha_n=False) in ax.get_title()
             assert point.figure_title(v_wall=False) not in ax.get_title()
             assert run.label_latex in ax.get_title()
             fig_labels = labels(fig)
@@ -149,20 +149,20 @@ class LatticeFigureTest(TestCase):
         for run in runs().values():
             point = self.model.closest_point(run.alpha_n)
             assert point.alpha_n != pytest.approx(run.alpha_n)
-            for point_alpha, alpha in ((False, run.alpha_n), (True, point.alpha_n)):
+            for point_alpha_n, alpha_n in ((False, run.alpha_n), (True, point.alpha_n)):
                 comparison = lattice_comparison_at_point(
-                    point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS, point_alpha=point_alpha
+                    point, run, engines=POINT_ENGINES, ssm_settings=SSM_SETTINGS, point_alpha_n=point_alpha_n
                 )
                 for engine in ENGINES:
-                    spectrum = point.power_spectrum(engine=engine, v_wall=run.v_wall, alpha_n=alpha)
-                    assert (spectrum.alpha_n, spectrum.beta_tilde) == pytest.approx((alpha, point.beta_tilde))
+                    spectrum = point.power_spectrum(engine=engine, v_wall=run.v_wall, alpha_n=alpha_n)
+                    assert (spectrum.alpha_n, spectrum.beta_tilde) == pytest.approx((alpha_n, point.beta_tilde))
                     np.testing.assert_allclose(
                         comparison.curves[spectrum.SHORT_NAME].omgw0_h2,
                         spectrum.power_spectrum(noise.f, noise=noise)[0],
                         rtol=1e-12
                     )
                 title = tp.cast(str, comparison.title)
-                assert (rf"$\alpha_n = {as_latex(point.alpha_n)}$" in title) == point_alpha
+                assert (rf"$\alpha_n = {as_latex(point.alpha_n)}$" in title) == point_alpha_n
 
     def test_lattice_comparison_engine_kwargs(self) -> None:
         """The engine-specific parameters should be given to the spectra of their engines only."""

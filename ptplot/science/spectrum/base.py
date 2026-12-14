@@ -371,12 +371,12 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         if (v_wall is None) and (alpha_n is not None) and (ubarf is not None):
             return alpha_n, ubarf
             # raise NotImplementedError(
-            #     "Determining v_wall(alpha, ubarf) has not been implemented. "
-            #     f"Got v_wall={v_wall}, alpha={alpha}, ubarf={ubarf_in}"
+            #     "Determining v_wall(alpha_n, ubarf) has not been implemented. "
+            #     f"Got v_wall={v_wall}, alpha_n={alpha_n}, ubarf={ubarf_in}"
             # )
         raise ValueError(
-            "Exactly two of v_wall, alpha, ubarf_in must be set. "
-            f"Got v_wall={v_wall}, alpha={alpha_n}, ubarf={ubarf}.")
+            "Exactly two of v_wall, alpha_n, ubarf must be set. "
+            f"Got v_wall={v_wall}, alpha_n={alpha_n}, ubarf={ubarf}.")
 
     def validate_alpha_ubarf(
             self,

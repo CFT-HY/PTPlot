@@ -80,7 +80,7 @@ class Point(PointBase):
     r"""A point that is not stored in the database, e.g. the parameters of a lattice simulation."""
 
     #: $\alpha_n$, phase transition strength
-    alpha: float
+    alpha_n: float
     #: $\tilde{\beta} = \beta/H_*$, inverse phase transition duration
     beta_tilde: float
     #: $v_\text{wall}$, wall velocity
@@ -89,7 +89,7 @@ class Point(PointBase):
     @property
     def alpha_n_value(self) -> float:
         r"""$\alpha_n$, phase transition strength."""
-        return self.alpha
+        return self.alpha_n
 
     @property
     def beta_tilde_value(self) -> float:

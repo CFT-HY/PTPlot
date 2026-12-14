@@ -103,7 +103,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             elif precomputed.bubble is not bubble:
                 raise ValueError("The precomputed spectrum must have the same fluid shell as the power spectrum.")
         # These are stored so that with_params() can give the same parameters to the new spectrum.
-        self._alpha_given: float | None = alpha_n
+        self._alpha_n_given: float | None = alpha_n
         self._ubarf_given: float | None = ubarf
         self._legacy_nucleation_cs_max: bool = legacy_nucleation_cs_max
         if model is None:
@@ -135,8 +135,8 @@ class PowerSpectrumSSM(PowerSpectrum):
         if bubble is not None and not (
                 np.isclose(bubble.v_wall, self.v_wall) and np.isclose(bubble.alpha_n, self.alpha_n)):
             raise ValueError(
-                "The fluid shell must have the same v_wall and alpha as the power spectrum. "
-                f"Got v_wall={self.v_wall}, alpha={self.alpha_n} for the spectrum and "
+                "The fluid shell must have the same v_wall and alpha_n as the power spectrum. "
+                f"Got v_wall={self.v_wall}, alpha_n={self.alpha_n} for the spectrum and "
                 f"v_wall={bubble.v_wall}, alpha_n={bubble.alpha_n} for the fluid shell."
             )
 
@@ -369,7 +369,7 @@ class PowerSpectrumSSM(PowerSpectrum):
             r_star = self.r_star_given
         return type(self)(
             v_wall=self.v_wall,
-            alpha_n=self._alpha_given,
+            alpha_n=self._alpha_n_given,
             beta_tilde=beta_tilde,
             ubarf=self._ubarf_given,
             r_star=r_star,

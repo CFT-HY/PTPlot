@@ -32,7 +32,7 @@ class ViewTestCase(TestCase):
         PopulateCommand().handle()
         cls.form = PTPlotForm(data={
             "v_wall": 0.3,
-            "alpha": 0.1,
+            "alpha_n": 0.1,
             "beta_tilde": 10000,
             "T_star": 100,
             "g_star": 100,

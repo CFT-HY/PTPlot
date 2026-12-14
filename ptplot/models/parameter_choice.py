@@ -216,15 +216,15 @@ class ParameterChoice(PointBase, models.Model):
             raise ValueError("Got no CSV data.")
         return csv
 
-    def figure_title(self, v_wall: bool = True, alpha: bool = True) -> str:
+    def figure_title(self, v_wall: bool = True, alpha_n: bool = True) -> str:
         r"""Title of the figures of this point, containing $\alpha_n$, $\beta/H_*$, $v_\text{wall}$, $T_*$ and $g_*$.
 
         :param v_wall: Whether to include $v_\text{wall}$, e.g. not when the figure uses another $v_\text{wall}$
-        :param alpha: Whether to include $\alpha_n$, e.g. not when the figure uses another $\alpha_n$
+        :param alpha_n: Whether to include $\alpha_n$, e.g. not when the figure uses another $\alpha_n$
         :return: Title
         """
         return ", ".join([
-            *([rf"$\alpha_n = {as_latex(self.alpha_n)}$"] if alpha else []),
+            *([rf"$\alpha_n = {as_latex(self.alpha_n)}$"] if alpha_n else []),
             rf"$\beta/H_* = {as_latex(self.beta_tilde)}$",
             *([rf"$v_\mathrm{{w}} = {as_latex(self.v_wall_value)}$"] if v_wall else []),
             rf"$T_* = {as_latex(self.T_star_value)}$ GeV",
@@ -418,7 +418,7 @@ class ParameterChoice(PointBase, models.Model):
             g_star=self.g_star_value if g_star is None else g_star,
             v_wall=self.v_wall_value if v_wall is None else v_wall,
             noise=noise,
-            alpha_points=self.alpha_n,
+            alpha_n_points=self.alpha_n,
             beta_tilde_points=self.beta_tilde,
             v_wall_points=self.v_wall_value,
             labels_points=self.short_label,
@@ -467,7 +467,7 @@ class ParameterChoice(PointBase, models.Model):
             T_star=self.T_star_value if T_star is None else T_star,
             g_star=self.g_star_value if g_star is None else g_star,
             noise=noise,
-            alpha_points=self.alpha_n,
+            alpha_n_points=self.alpha_n,
             beta_tilde_points=self.beta_tilde,
             v_wall_points=self.v_wall_value,
             labels_points=self.short_label,

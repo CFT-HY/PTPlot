@@ -14,7 +14,7 @@ class PTPlotFormTest(TestCase):
     """Tests for the equation of state model of the single point form."""
 
     DATA: tp.ClassVar[dict[str, tp.Any]] = {
-        "v_wall": "0.5", "alpha": "0.2", "beta_tilde": "100", "T_star": "100", "g_star": "100",
+        "v_wall": "0.5", "alpha_n": "0.2", "beta_tilde": "100", "T_star": "100", "g_star": "100",
         "obs_years": "3", "noise_eb": True, "noise_gb": True
     }
 
@@ -48,9 +48,9 @@ class PTPlotFormTest(TestCase):
 
     def test_alpha_outside_model(self) -> None:
         r"""$\alpha_n$ outside the valid range of the model of the SSM should be a validation error."""
-        form = self.form(engine=Engine.SSM, alpha="0.1", css2="1/4", csb2="0.3")
+        form = self.form(engine=Engine.SSM, alpha_n="0.1", css2="1/4", csb2="0.3")
         assert not form.is_valid()
-        assert "Invalid alpha" in str(form.non_field_errors())
+        assert "Invalid alpha_n" in str(form.non_field_errors())
 
     def test_model_invalid(self) -> None:
         """Sound speeds with which the model cannot be created should be a validation error for the SSM."""

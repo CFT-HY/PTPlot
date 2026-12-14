@@ -117,7 +117,7 @@ def snr_point(
         logger.exception(
             "Failed to compute SNR for %s=%s, %s=%s, T_star=%s, g_star=%s, v_wall=%s, "
             "noise=%s, engine=%s, adiabatic_index=%s",
-            "ubarf" if ubarf_rstar else "alpha", x,
+            "ubarf" if ubarf_rstar else "alpha_n", x,
             "r_star" if ubarf_rstar else "beta_tilde", y,
             T_star, g_star, v_wall, noise, engine, adiabatic_index,
             exc_info=exc
@@ -145,7 +145,7 @@ def extract_record(spectrum: PowerSpectrum, extractor: Extractor) -> Record | No
         return spectrum.record(extractor)
     except Exception as exc:
         logger.exception(
-            "Failed to extract the fields of the %s spectrum with v_wall=%s, alpha=%s, r_star=%s for exporting",
+            "Failed to extract the fields of the %s spectrum with v_wall=%s, alpha_n=%s, r_star=%s for exporting",
             spectrum.ENGINE, spectrum.v_wall, spectrum.alpha_n, spectrum.r_star,
             exc_info=exc
         )

@@ -14,7 +14,7 @@ from ptplot.science.noise import noise_curve
 from ptplot.science.snr.ssm import snr_column_ssm
 from ptplot.science.spectrum.ssm import BAG
 from ptplot.tests.spectrum.ssm.common import (
-    ALPHA,
+    ALPHA_N,
     BETA_TILDE,
     BETA_TILDES,
     G_STAR,
@@ -53,7 +53,7 @@ class SSMReferenceTest(unittest.TestCase):
         noise = noise_curve()
         beta_tildes = np.array(BETA_TILDES)
         for v_wall in V_WALLS:
-            bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA)
+            bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA_N)
             z = Spectrum.z_covering(
                 f=noise.f, bubble=bubble, T_star=T_STAR, g_star=G_STAR, beta_tilde=beta_tildes)
             settings = Spectrum.settings_covering(z=z, f=noise.f)
@@ -87,7 +87,7 @@ class SSMReferenceTest(unittest.TestCase):
             with self.subTest(v_wall=v_wall):
                 ssm, _, snr = reference(v_wall)
                 column = snr_column_ssm(
-                    x=ALPHA, y=np.array([BETA_TILDE]), v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise
+                    x=ALPHA_N, y=np.array([BETA_TILDE]), v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise
                 )
                 # The SNR is computed on the points of the shared spectrum, see test_precomputed().
                 np.testing.assert_allclose(column.snr[0], snr, rtol=SNR_RTOL_PRECOMPUTED)
@@ -100,7 +100,7 @@ class SSMReferenceTest(unittest.TestCase):
         for v_wall in V_WALLS:
             with self.subTest(v_wall=v_wall):
                 column = snr_column_ssm(
-                    x=ALPHA, y=np.array(BETA_TILDES), v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise
+                    x=ALPHA_N, y=np.array(BETA_TILDES), v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise
                 )
                 for i, beta_tilde in enumerate(BETA_TILDES):
                     ssm, _, snr = reference(v_wall, beta_tilde)
@@ -127,7 +127,7 @@ class SSMReferenceTest(unittest.TestCase):
             path = Path(tmp_dir) / "spectra.h5"
             with Exporter(path, spectrum_fields=(Preset.MINIMAL, Preset.FULL)) as exporter:
                 column = snr_column_ssm(
-                    x=ALPHA, y=y, v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise,
+                    x=ALPHA_N, y=y, v_wall=v_wall, T_star=T_STAR, g_star=G_STAR, noise=noise,
                     extractor=exporter.extractor
                 )
                 exporter.add_many(column.records)
@@ -147,7 +147,7 @@ class SSMReferenceTest(unittest.TestCase):
         np.testing.assert_allclose(
             loaded.omgw0_h2()[significant], omgw0_h2[0][significant], rtol=PS_RTOL_PRECOMPUTED)
 
-        bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA)
+        bubble = Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA_N)
         z = Spectrum.z_covering(f=noise.f, bubble=bubble, T_star=T_STAR, g_star=G_STAR, beta_tilde=y)
         shared = spectrum(
             v_wall, bubble=bubble, beta_tilde=y[0], z=z, settings=Spectrum.settings_covering(z=z, f=noise.f))
@@ -163,7 +163,7 @@ class SSMReferenceTest(unittest.TestCase):
         """The failed points of a column should be NaN and not exported, and the other points should be computed."""
         noise = noise_curve()
         column = snr_column_ssm(
-            x=ALPHA, y=np.array([BETA_TILDE, np.nan]), v_wall=V_WALLS[0], T_star=T_STAR, g_star=G_STAR, noise=noise,
+            x=ALPHA_N, y=np.array([BETA_TILDE, np.nan]), v_wall=V_WALLS[0], T_star=T_STAR, g_star=G_STAR, noise=noise,
             extractor=Extractor()
         )
         assert np.isfinite(column.snr[0])

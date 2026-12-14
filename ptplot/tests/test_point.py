@@ -30,8 +30,8 @@ class PointTest(unittest.TestCase):
     @staticmethod
     def test_reference() -> None:
         r"""$\bar{U}_f$ and $r_*$ should match the reference values."""
-        for alpha, beta_tilde, v_wall, ubarf, r_star, r_star_legacy in POINTS:
-            point = Point(alpha=alpha, beta_tilde=beta_tilde, v_wall=v_wall)
+        for alpha_n, beta_tilde, v_wall, ubarf, r_star, r_star_legacy in POINTS:
+            point = Point(alpha_n=alpha_n, beta_tilde=beta_tilde, v_wall=v_wall)
             assert point.v_wall_value == v_wall
             assert point.ubarf() == pytest.approx(ubarf, rel=1e-12)
             assert point.r_star() == pytest.approx(r_star, rel=1e-12)
@@ -43,8 +43,8 @@ class PointTest(unittest.TestCase):
 
         In the legacy conversion, $v_\text{wall}$ is replaced by $\max({v}_\text{wall}, c_s)$.
         """
-        for alpha, beta_tilde, v_wall, *_ in POINTS:
-            point = Point(alpha=alpha, beta_tilde=beta_tilde, v_wall=v_wall)
+        for alpha_n, beta_tilde, v_wall, *_ in POINTS:
+            point = Point(alpha_n=alpha_n, beta_tilde=beta_tilde, v_wall=v_wall)
             assert point.r_star() == pytest.approx((8 * np.pi)**(1/3) * v_wall / beta_tilde)
             assert point.r_star(legacy_nucleation_cs_max=True) == pytest.approx(
                 (8 * np.pi)**(1/3) * max(v_wall, const.CS0) / beta_tilde
@@ -53,14 +53,14 @@ class PointTest(unittest.TestCase):
     @staticmethod
     def test_ubarf_rstar_from_alpha_beta() -> None:
         r"""$\bar{U}_f$ and $r_*$ should be the same as those of the points of the SNR grids."""
-        alpha, beta_tilde, v_wall = (np.array([point[i] for point in POINTS]) for i in range(3))
+        alpha_n, beta_tilde, v_wall = (np.array([point[i] for point in POINTS]) for i in range(3))
         for adiabatic_index in (const.DEFAULT_ADIABATIC_INDEX, 1.):
             for legacy in (False, True):
                 _, ubarf, r_star, _ = ubarf_rstar_from_alpha_beta(
-                    v_wall=v_wall, alpha_n=alpha, beta_tilde=beta_tilde, labels=None,
+                    v_wall=v_wall, alpha_n=alpha_n, beta_tilde=beta_tilde, labels=None,
                     adiabatic_index=adiabatic_index, legacy_nucleation_cs_max=legacy
                 )
                 for i, (a, b, v, *_) in enumerate(POINTS):
-                    point = Point(alpha=a, beta_tilde=b, v_wall=v)
+                    point = Point(alpha_n=a, beta_tilde=b, v_wall=v)
                     assert point.ubarf(adiabatic_index=adiabatic_index) == pytest.approx(ubarf[0][i])
                     assert point.r_star(legacy_nucleation_cs_max=legacy) == pytest.approx(r_star[0][i])

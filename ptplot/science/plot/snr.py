@@ -66,7 +66,7 @@ LEVELS_TSH_HUGE_ALPHA: th.FloatArr1D = np.array([1e-7, 1e-6, 1e-5, 1e-4])
 #: Labels of the parameters of the spectra as HTML,
 #: see :py:func:`ptplot.science.snr.point.spectrum_params`
 PARAM_LABELS_HTML: dict[str, str] = {
-    "alpha_n": "α",
+    "alpha_n": "α<sub>n</sub>",
     "beta_tilde": "β/H<sub>*</sub>",
     "ubarf": "Ū<sub>f</sub>",
     "r_star": "r<sub>*</sub>",

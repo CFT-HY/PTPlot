@@ -28,7 +28,7 @@ def bubble_v(request: HttpRequest) -> HttpResponse:
 
     return fig_to_response(bubble_v_figure(
         v_wall=form.cleaned_data["v_wall"],
-        alpha_n=form.cleaned_data["alpha"],
+        alpha_n=form.cleaned_data["alpha_n"],
         css2=form.cleaned_data["css2"],
         csb2=form.cleaned_data["csb2"]
     ))
@@ -46,7 +46,7 @@ def bubble_w(request: HttpRequest) -> HttpResponse:
 
     return fig_to_response(bubble_w_figure(
         v_wall=form.cleaned_data["v_wall"],
-        alpha_n=form.cleaned_data["alpha"],
+        alpha_n=form.cleaned_data["alpha_n"],
         css2=form.cleaned_data["css2"],
         csb2=form.cleaned_data["csb2"]
     ))
@@ -66,7 +66,7 @@ def ps_image(request: HttpRequest) -> HttpResponse:
         T_star=form.cleaned_data["T_star"],
         g_star=form.cleaned_data["g_star"],
         v_wall=form.cleaned_data["v_wall"],
-        alpha_n=form.cleaned_data["alpha"],
+        alpha_n=form.cleaned_data["alpha_n"],
         beta_tilde=form.cleaned_data["beta_tilde"],
         engine=form.cleaned_data["engine"],
         model=form.model,
@@ -95,7 +95,7 @@ def snr_alpha_beta(request: HttpRequest) -> HttpResponse:
             v_wall=form.cleaned_data["v_wall"],
             T_star=form.cleaned_data["T_star"],
             g_star=form.cleaned_data["g_star"],
-            alpha_points=form.cleaned_data["alpha"],
+            alpha_n_points=form.cleaned_data["alpha_n"],
             beta_tilde_points=form.cleaned_data["beta_tilde"],
             v_wall_points=form.cleaned_data["v_wall"],
             noise=form.noise,
@@ -123,7 +123,7 @@ def snr_ubarf_rstar(request: HttpRequest) -> HttpResponse:
             v_wall=form.cleaned_data["v_wall"],
             T_star=form.cleaned_data["T_star"],
             g_star=form.cleaned_data["g_star"],
-            alpha_points=form.cleaned_data["alpha"],
+            alpha_n_points=form.cleaned_data["alpha_n"],
             beta_tilde_points=form.cleaned_data["beta_tilde"],
             v_wall_points=form.cleaned_data["v_wall"],
             noise=form.noise,

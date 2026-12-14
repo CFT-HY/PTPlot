@@ -15,7 +15,7 @@ from ptplot.science.noise import noise_curve
 from ptplot.science.spectrum.ssm import BAG
 from ptplot.tests.const import TEST_SSM_SETTINGS
 from ptplot.tests.spectrum.ssm.common import (
-    ALPHA,
+    ALPHA_N,
     BETA_TILDE,
     BETA_TILDES,
     G_STAR,
@@ -36,7 +36,7 @@ class SSMPrecomputedTest(unittest.TestCase):
     def test_precomputed_fallback() -> None:
         """The spectrum should be computed for the frequencies if the precomputed spectrum cannot be used."""
         noise = noise_curve()
-        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA)
+        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA_N)
         z = Spectrum.z_covering(
             f=noise.f[:noise.f.size // 2], bubble=bubble, T_star=T_STAR, g_star=G_STAR,
             beta_tilde=np.array([BETA_TILDE]))
@@ -73,7 +73,7 @@ class SSMPrecomputedTest(unittest.TestCase):
     def test_with_params(self) -> None:
         """A spectrum created with with_params() should match one created with the same parameters."""
         noise = noise_curve()
-        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA)
+        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA_N)
         z = Spectrum.z_covering(
             f=noise.f, bubble=bubble, T_star=T_STAR, g_star=G_STAR, beta_tilde=np.array(BETA_TILDES))
         cases: list[tuple[dict[str, tp.Any], dict[str, tp.Any]]] = [
@@ -106,16 +106,16 @@ class SSMPrecomputedTest(unittest.TestCase):
                     np.testing.assert_allclose(ps, ps_ref, rtol=1e-12)
                     np.testing.assert_allclose(snr, snr_ref, rtol=1e-12)
 
-        # The parameters given as alpha or ubarf should be preserved.
+        # The parameters given as alpha_n or ubarf should be preserved.
         ubarf = base.ubarf
-        given_ubarf = spectrum(V_WALLS[0], alpha=None, ubarf=ubarf)
+        given_ubarf = spectrum(V_WALLS[0], alpha_n=None, ubarf=ubarf)
         assert given_ubarf.with_params(beta_tilde=1000.).ubarf == ubarf
 
     @staticmethod
     def test_z_covering() -> None:
         """The z array should cover the frequencies for all the given values, ignoring the invalid ones."""
         noise = noise_curve()
-        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA)
+        bubble = Bubble.cached(model=BAG, v_wall=V_WALLS[0], alpha_n=ALPHA_N)
         for name, values in (("beta_tilde", BETA_TILDES), ("r_star", (1e-3, 0.01, 0.1))):
             # The invalid values should be ignored.
             arr = np.array([*values, np.nan, -1.])

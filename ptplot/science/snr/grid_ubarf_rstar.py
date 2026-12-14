@@ -49,7 +49,7 @@ class SNRGridUbarfRStar(SNRGrid):
             v_wall: float,
             T_star: float,
             g_star: float,
-            alpha_points: th.FloatOrArrOrListOfArr1D | None = None,
+            alpha_n_points: th.FloatOrArrOrListOfArr1D | None = None,
             beta_tilde_points: th.FloatOrArrOrListOfArr1D | None = None,
             v_wall_points: th.FloatOrArrOrListOfArr1D | None = None,
             labels_points: th.StrOrListOrNestedList | None = None,
@@ -77,7 +77,7 @@ class SNRGridUbarfRStar(SNRGrid):
         :param v_wall: Wall velocity $v_\text{wall}$
         :param T_star: Temperature $T_*$ at which the GWs were produced
         :param g_star: Degrees of freedom $g_*$
-        :param alpha_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
+        :param alpha_n_points: Phase transition strengths $\alpha_n$[scenario, point] to be drawn on the grid
         :param beta_tilde_points: Inverse phase transition durations
             $\frac{\beta}{H}$[scenario, point] to be drawn on the grid
         :param v_wall_points: Wall velocities $v_\text{wall}$[scenario, point] of the points
@@ -114,10 +114,10 @@ class SNRGridUbarfRStar(SNRGrid):
         self.v_wall_points: th.FloatOrArrOrList1D2D | None
         ubarf_points: th.FloatOrArrOrList1D2D | None
         r_star_points: th.FloatOrArrOrList1D2D | None
-        if alpha_points is not None and beta_tilde_points is not None:
+        if alpha_n_points is not None and beta_tilde_points is not None:
             self.v_wall_points, ubarf_points, r_star_points, labels_points = ubarf_rstar_from_alpha_beta(
                 v_wall=v_wall if v_wall_points is None else v_wall_points,
-                alpha_n=alpha_points,
+                alpha_n=alpha_n_points,
                 beta_tilde=beta_tilde_points,
                 labels=labels_points,
                 model=model,
@@ -137,7 +137,7 @@ class SNRGridUbarfRStar(SNRGrid):
                 )
         else:
             if ubarf is None:
-                raise ValueError("Provide either ubarf or alpha_points.")
+                raise ValueError("Provide either ubarf or alpha_n_points.")
             if r_star is None:
                 raise ValueError("Provide either r_star or beta_tilde_points.")
             self.v_wall_points = None

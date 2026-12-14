@@ -30,8 +30,8 @@ class GridAxesFormTest(TestCase):
         for data in (
                 {"grid_size": const.DEFAULT_GRID_SIZE + 1},
                 {"grid_size": 1},
-                {"alpha_min": 0},
-                {"alpha_min": 0.5, "alpha_max": 0.1},
+                {"alpha_n_min": 0},
+                {"alpha_n_min": 0.5, "alpha_n_max": 0.1},
                 # Above the maximum of the default range
                 {"beta_tilde_min": 1e6},
                 # Below the minimum of the default range

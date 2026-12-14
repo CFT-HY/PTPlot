@@ -29,7 +29,7 @@ def csv(request: HttpRequest) -> HttpResponse:
         T_star=form.cleaned_data["T_star"],
         g_star=form.cleaned_data["g_star"],
         v_wall=form.cleaned_data["v_wall"],
-        alpha_n=form.cleaned_data["alpha"],
+        alpha_n=form.cleaned_data["alpha_n"],
         beta_tilde=form.cleaned_data["beta_tilde"],
         engine=form.cleaned_data["engine"],
         model=form.model,

@@ -55,7 +55,7 @@ def main() -> None:
     fig = SNRFigureAlphaBeta(
         grid=SNRGridAlphaBeta(
             v_wall=args.v_wall, T_star=args.Tstar, g_star=args.gstar,
-            alpha_points=args.alpha, beta_tilde_points=args.BetaoverH,
+            alpha_n_points=args.alpha, beta_tilde_points=args.BetaoverH,
             noise=noise, engine=args.engine
         )
     ).matplotlib()

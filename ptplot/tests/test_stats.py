@@ -32,13 +32,14 @@ class StatsTest(TestCase):
         )
         cls.scenario = Scenario.objects.create(model=cls.model1, number=1, name="Scenario 1", T_star=50)
         Scenario.objects.create(model=cls.model1, number=2, name="Scenario 2")
-        for number, alpha, beta_tilde, T_star, scenario in (
+        for number, alpha_n, beta_tilde, T_star, scenario in (
                 (1, 0.1, 10, None, cls.scenario),
                 (2, 0.2, 20, 70, cls.scenario),
                 (3, 0.6, 30, 80, cls.scenario),
                 (4, 1.0, 1000, None, None)):
             ParameterChoice.objects.create(
-                model=cls.model1, number=number, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star, scenario=scenario
+                model=cls.model1, number=number, alpha_n=alpha_n, beta_tilde=beta_tilde, T_star=T_star,
+                scenario=scenario
             )
         ParameterChoice.objects.create(model=cls.model2, number=1, alpha_n=0.5, beta_tilde=50, v_wall=0.7)
 
@@ -47,10 +48,10 @@ class StatsTest(TestCase):
         with self.assertNumQueries(1):
             points = list(ParameterChoice.objects.annotate(**ParameterChoice.all_stats_annotations()))
         stats = by_field(window_stats(ParameterChoice, points))
-        alpha = stats["alpha_n"]
-        assert (alpha.n, alpha.n_set) == (5, 5)
-        assert not alpha.nullable
-        assert (alpha.minimum, alpha.maximum, alpha.mean, alpha.median) == pytest.approx((0.1, 1.0, 0.48, 0.5))
+        alpha_n = stats["alpha_n"]
+        assert (alpha_n.n, alpha_n.n_set) == (5, 5)
+        assert not alpha_n.nullable
+        assert (alpha_n.minimum, alpha_n.maximum, alpha_n.mean, alpha_n.median) == pytest.approx((0.1, 1.0, 0.48, 0.5))
 
         # Unset values are excluded, and the median of an even number of values is the mean of the middle ones.
         T_star = stats["T_star"]

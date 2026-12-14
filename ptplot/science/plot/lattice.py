@@ -224,7 +224,7 @@ def lattice_comparison_at_point(
         reference: LatticeRun | None = None,
         reference_name: str = CHW19_NAME,
         nuc_type: NucType | None = None,
-        point_alpha: bool = False,
+        point_alpha_n: bool = False,
         engine_kwargs: Mapping[Engine, Mapping[str, tp.Any]] | None = None) -> LatticeComparison:
     r"""Compare the GW power spectra of a lattice simulation to those of the engines at a point.
 
@@ -233,7 +233,7 @@ def lattice_comparison_at_point(
     from which they compute $r_*$ with this $v_\text{wall}$.
     These are the parameters of :py:meth:`ptplot.models.model.Model.lattice_point`
     when the point is :py:meth:`ptplot.models.model.Model.closest_point`.
-    With ``point_alpha=True``, the engines are given the $\alpha_n$ of the point instead, as in the earlier versions
+    With ``point_alpha_n=True``, the engines are given the $\alpha_n$ of the point instead, as in the earlier versions
     of PTPlot. The engines are then evaluated at a different transition strength than the simulation,
     which can change e.g. the kinetic energy suppression factor of
     :py:class:`ptplot.science.spectrum.gh21dbpl.GH21dbpl` significantly near the edge of its data.
@@ -270,7 +270,7 @@ def lattice_comparison_at_point(
     :param reference_name: Name of the reference simulation in the labels
     :param nuc_type: Nucleation type for the $\tilde{\beta} \rightarrow r_*$ conversion of the lattice spectra,
         defaults to that of the simulation
-    :param point_alpha: Give the engines the $\alpha_n$ of the point instead of the $\alpha_n$ of the simulation
+    :param point_alpha_n: Give the engines the $\alpha_n$ of the point instead of the $\alpha_n$ of the simulation
     :param engine_kwargs: Engine-specific parameters of the spectra by the engine,
         e.g. ``{Engine.GH21dbpl: {"J_version": JVersion.SQRT}}``
         (see :py:class:`ptplot.science.spectrum.lifetime.JVersion`),
@@ -284,11 +284,11 @@ def lattice_comparison_at_point(
             "The engines must include the SSM, from which the r_star of the lattice spectra is computed. "
             f"Got: {engines}"
         )
-    alpha = point.alpha_n if point_alpha else run.alpha_n
+    alpha_n = point.alpha_n if point_alpha_n else run.alpha_n
     engine_kwargs = {} if engine_kwargs is None else engine_kwargs
     spectra = [
         point.power_spectrum(
-            engine=engine, v_wall=run.v_wall, alpha_n=alpha, ssm_settings=ssm_settings,
+            engine=engine, v_wall=run.v_wall, alpha_n=alpha_n, ssm_settings=ssm_settings,
             **engine_kwargs.get(engine, {})
         )
         for engine in engines
@@ -309,7 +309,7 @@ def lattice_comparison_at_point(
     ]
     return lattice_comparison(
         lattice, spectra, noise=noise, references=references,
-        title=f"{point.model.name}, point {point.number}\n{point.figure_title(v_wall=False, alpha=point_alpha)}\n"
+        title=f"{point.model.name}, point {point.number}\n{point.figure_title(v_wall=False, alpha_n=point_alpha_n)}\n"
               rf"{run.label_latex}, $r_* = {as_latex(r_star)}$"
     )
 
@@ -323,7 +323,7 @@ def lattice_comparisons(
         references: dict[str, LatticeRun] | None = None,
         reference_name: str = CHW19_NAME,
         nuc_type: NucType | None = None,
-        point_alpha: bool = False,
+        point_alpha_n: bool = False,
         engine_kwargs: Mapping[Engine, Mapping[str, tp.Any]] | None = None) -> dict[str, LatticeComparison]:
     r"""Compare the GW power spectra of lattice simulations to those of the engines at the points of a model.
 
@@ -343,7 +343,7 @@ def lattice_comparisons(
     :param reference_name: Name of the reference simulations in the labels
     :param nuc_type: Nucleation type for the $\tilde{\beta} \rightarrow r_*$ conversion of the lattice spectra,
         defaults to that of the simulation, see :py:func:`lattice_comparison_at_point`
-    :param point_alpha: Give the engines the $\alpha_n$ of the points instead of the $\alpha_n$ of the simulations,
+    :param point_alpha_n: Give the engines the $\alpha_n$ of the points instead of the $\alpha_n$ of the simulations,
         see :py:func:`lattice_comparison_at_point`
     :param engine_kwargs: Engine-specific parameters of the spectra by the engine,
         see :py:func:`lattice_comparison_at_point`
@@ -357,7 +357,7 @@ def lattice_comparisons(
             comparisons[run_name] = lattice_comparison_at_point(
                 model.closest_point(run.alpha_n), run, engines, name=name, ssm_settings=ssm_settings,
                 reference=references.get(run_name), reference_name=reference_name,
-                nuc_type=nuc_type, point_alpha=point_alpha, engine_kwargs=engine_kwargs
+                nuc_type=nuc_type, point_alpha_n=point_alpha_n, engine_kwargs=engine_kwargs
             )
     return comparisons
 
@@ -420,7 +420,7 @@ def lattice_figure(
         snr: bool = True,
         ssm_settings: SSMSettings | None = None,
         nuc_type: NucType | None = None,
-        point_alpha: bool = False) -> Figure:
+        point_alpha_n: bool = False) -> Figure:
     r"""Compare the GW power spectra of a lattice simulation to those of the engines at a point.
 
     See :py:func:`lattice_comparison_at_point`.
@@ -435,12 +435,12 @@ def lattice_figure(
     :param ssm_settings: Accuracy settings of the PTtools spectra of the SSM engine
     :param nuc_type: Nucleation type for the $\tilde{\beta} \rightarrow r_*$ conversion of the lattice spectrum,
         defaults to that of the simulation, see :py:func:`lattice_comparison_at_point`
-    :param point_alpha: Give the engines the $\alpha_n$ of the point instead of the $\alpha_n$ of the simulation,
+    :param point_alpha_n: Give the engines the $\alpha_n$ of the point instead of the $\alpha_n$ of the simulation,
         see :py:func:`lattice_comparison_at_point`
     :return: Power spectrum figure
     """
     return lattice_comparison_at_point(
-        point, run, engines, name=name, ssm_settings=ssm_settings, nuc_type=nuc_type, point_alpha=point_alpha
+        point, run, engines, name=name, ssm_settings=ssm_settings, nuc_type=nuc_type, point_alpha_n=point_alpha_n
     ).figure(title=title, snr=snr)
 
 
@@ -453,7 +453,7 @@ def lattice_figures(
         snr: bool = True,
         ssm_settings: SSMSettings | None = None,
         nuc_type: NucType | None = None,
-        point_alpha: bool = False) -> dict[str, Figure]:
+        point_alpha_n: bool = False) -> dict[str, Figure]:
     r"""Compare the GW power spectra of lattice simulations to those of the engines at the points of a model.
 
     See :py:func:`lattice_comparisons`.
@@ -468,14 +468,14 @@ def lattice_figures(
     :param ssm_settings: Accuracy settings of the PTtools spectra of the SSM engine
     :param nuc_type: Nucleation type for the $\tilde{\beta} \rightarrow r_*$ conversion of the lattice spectra,
         defaults to that of the simulation, see :py:func:`lattice_comparison_at_point`
-    :param point_alpha: Give the engines the $\alpha_n$ of the points instead of the $\alpha_n$ of the simulations,
+    :param point_alpha_n: Give the engines the $\alpha_n$ of the points instead of the $\alpha_n$ of the simulations,
         see :py:func:`lattice_comparison_at_point`
     :return: Figures by the names of the simulations
     """
     return {
         run_name: comparison.figure(title=title, snr=snr)
         for run_name, comparison in lattice_comparisons(
-            model, runs, engines, name=name, ssm_settings=ssm_settings, nuc_type=nuc_type, point_alpha=point_alpha
+            model, runs, engines, name=name, ssm_settings=ssm_settings, nuc_type=nuc_type, point_alpha_n=point_alpha_n
         ).items()
     }
 

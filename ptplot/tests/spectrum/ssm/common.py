@@ -10,7 +10,7 @@ from ptplot.science.noise import noise_curve
 from ptplot.science.spectrum.ssm import BAG, PowerSpectrumSSM
 from ptplot.tests.old_ptplot import f_star0_factor
 
-ALPHA: float = 0.1
+ALPHA_N: float = 0.1
 BETA_TILDE: float = 100.
 T_STAR: float = 100.
 G_STAR: float = 100.
@@ -72,14 +72,14 @@ F_STAR0_FACTOR: float = f_star0_factor(T_STAR, G_STAR)
 
 def spectrum(
         v_wall: float,
-        alpha: float | None = ALPHA,
+        alpha_n: float | None = ALPHA_N,
         beta_tilde: float | None = BETA_TILDE,
         T_star: float = T_STAR,
         g_star: float = G_STAR,
         **kwargs: tp.Any) -> PowerSpectrumSSM:
     """Create an SSM power spectrum with the test parameters, which can be overridden."""
     return PowerSpectrumSSM.cached(
-        v_wall=v_wall, alpha_n=alpha, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star, **kwargs
+        v_wall=v_wall, alpha_n=alpha_n, beta_tilde=beta_tilde, T_star=T_star, g_star=g_star, **kwargs
     )
 
 
@@ -93,6 +93,6 @@ def reference(v_wall: float, beta_tilde: float = BETA_TILDE) -> tuple[PowerSpect
     :return: The spectrum, its power spectrum at the frequencies of the default noise curve, and its SNR
     """
     noise = noise_curve()
-    ssm = spectrum(v_wall, bubble=Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA), beta_tilde=beta_tilde)
+    ssm = spectrum(v_wall, bubble=Bubble.cached(model=BAG, v_wall=v_wall, alpha_n=ALPHA_N), beta_tilde=beta_tilde)
     ps, snr = ssm.power_spectrum(noise.f, noise=noise)
     return ssm, ps, snr

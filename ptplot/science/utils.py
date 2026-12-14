@@ -185,9 +185,9 @@ def ubarf_rstar_from_alpha_beta(
     ubarf = [
         np.array([
             ubarf_approx(v_wall=vw, alpha_n=al, model=model, cs=cs, adiabatic_index=adiabatic_index)
-            for vw, al in zip(v_wall_set, alpha_set, strict=True)
+            for vw, al in zip(v_wall_set, alpha_n_set, strict=True)
         ])
-        for v_wall_set, alpha_set in zip(v_wall, alpha_n, strict=True)
+        for v_wall_set, alpha_n_set in zip(v_wall, alpha_n, strict=True)
     ]
     r_star = [
         np.array([

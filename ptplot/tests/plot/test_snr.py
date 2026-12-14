@@ -31,15 +31,15 @@ from ptplot.science.utils import atleast_2d
 from ptplot.tests.const import TEST_GRID_SIZE
 
 #: Points of the test grids [scenario, point]
-ALPHA_POINTS: list[FloatArr1D] = [np.array([0.1, 0.2]), np.array([0.5])]
+ALPHA_N_POINTS: list[FloatArr1D] = [np.array([0.1, 0.2]), np.array([0.5])]
 BETA_TILDE_POINTS: list[FloatArr1D] = [np.array([100., 50.]), np.array([20.])]
 LABELS: list[list[str]] = [["A", "B"], ["C"]]
 TITLES: list[str] = ["Scenario 1", "Scenario 2"]
 #: Highlighted points: "B", "C", and a point with another $v_\text{wall}$, which is not a point of the grids
 HIGHLIGHTS: dict[str, Point] = {
-    "Highlight 1": Point(alpha=0.2, beta_tilde=50., v_wall=const.DEFAULT_V_WALL),
-    "Highlight 2": Point(alpha=0.5, beta_tilde=20., v_wall=const.DEFAULT_V_WALL),
-    "Highlight 3": Point(alpha=0.3, beta_tilde=30., v_wall=0.5),
+    "Highlight 1": Point(alpha_n=0.2, beta_tilde=50., v_wall=const.DEFAULT_V_WALL),
+    "Highlight 2": Point(alpha_n=0.5, beta_tilde=20., v_wall=const.DEFAULT_V_WALL),
+    "Highlight 3": Point(alpha_n=0.3, beta_tilde=30., v_wall=0.5),
 }
 
 
@@ -48,8 +48,8 @@ def grids() -> tuple[SNRGridAlphaBeta, SNRGridUbarfRStar]:
     """Small SNR grids with two scenarios of points."""
     kwargs = {
         "T_star": const.DEFAULT_T_STAR, "g_star": const.DEFAULT_G_STAR, "v_wall": const.DEFAULT_V_WALL,
-        "alpha_points": ALPHA_POINTS, "beta_tilde_points": BETA_TILDE_POINTS,
-        "v_wall_points": [np.full_like(points, const.DEFAULT_V_WALL) for points in ALPHA_POINTS],
+        "alpha_n_points": ALPHA_N_POINTS, "beta_tilde_points": BETA_TILDE_POINTS,
+        "v_wall_points": [np.full_like(points, const.DEFAULT_V_WALL) for points in ALPHA_N_POINTS],
         "labels_points": LABELS, "titles": TITLES, "axes": GridAxes(size=TEST_GRID_SIZE),
         "log_progress_percentage": None,
     }
