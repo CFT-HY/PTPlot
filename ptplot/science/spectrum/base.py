@@ -28,8 +28,8 @@ from pttools.ssm import (
 )
 from pttools.ssm import beta_tilde as beta_tilde_func
 from pttools.ssm import r_star as r_star_func
-from pttools.utils import copy_docstrings
 from pttools.utils.cache import Cacheable
+from pttools.utils.docstrings import copy_docstring_dec
 from pttools.utils.fields import Extractable, Fields
 
 from ptplot.science.const import CS0, DEFAULT_ADIABATIC_INDEX, DEFAULT_G_STAR, DEFAULT_T_STAR
@@ -200,7 +200,8 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         })
         return df.to_csv(path_or_buf=path)
 
-    def F_gw0_h2(  # noqa: D102
+    @copy_docstring_dec(F_gw0_h2, without_params=True)
+    def F_gw0_h2(
             self,
             ge0_photon: FloatOrArr = GE0_PHOTON,
             gs0: FloatOrArr = GS0,
@@ -216,11 +217,13 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         return 16.5e-6 * (self.T_star / 100) * (self.g_star / 100) ** (1 / 6)
 
     @property
-    def H_star_eta_sh(self) -> float:  # noqa: D102
+    @copy_docstring_dec(H_star_eta_sh, without_params=True)
+    def H_star_eta_sh(self) -> float:
         return H_star_eta_sh(r_star=self.r_star, ubarf=self.ubarf)
 
     @property
-    def H_star_eta_v(self) -> float:  # noqa: D102
+    @copy_docstring_dec(H_star_eta_v, without_params=True)
+    def H_star_eta_v(self) -> float:
         return H_star_eta_v(source_lifetime_factor=self.source_lifetime_factor(), nu=self.nu_gdh2024)
 
     def J(self, old: bool | None = None) -> float:
@@ -309,8 +312,8 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
         self.last_snr = snr
         return power_spectrum, snr
 
-    # The docstring is copied from PTtools with copy_docstrings() at the end of this file.
-    def source_lifetime_factor(self) -> float:  # noqa: D102
+    @copy_docstring_dec(source_lifetime_factor, without_params=True)
+    def source_lifetime_factor(self) -> float:
         return tp.cast(
             float,
             source_lifetime_factor(ubarf=self.ubarf, r_star=self.r_star, N_sh=self.N_sh, nu=self.nu_gdh2024)
@@ -451,11 +454,3 @@ class PowerSpectrum(Cacheable, Extractable, abc.ABC):
           Change the default to True when implementing a PowerSpectrum class that has error logging.
         :return: GW power spectrum, multiplied by $h^2$ and therefore independent of $h$, and its SNR.
         """
-
-
-copy_docstrings({
-    PowerSpectrum.F_gw0_h2: F_gw0_h2,
-    PowerSpectrum.H_star_eta_sh: H_star_eta_sh,
-    PowerSpectrum.H_star_eta_v: H_star_eta_v,
-    PowerSpectrum.source_lifetime_factor: source_lifetime_factor
-}, without_params=True)
